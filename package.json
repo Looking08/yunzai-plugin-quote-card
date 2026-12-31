@@ -1,28 +1,27 @@
 {
   "name": "alemonjs-quote-card",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "description": "群名言卡片",
   "author": "Looking08",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",
-  "scripts": {
-    "view": "node --import tsx --input-type=module -e \"import { createServer } from 'jsxp'; await createServer()\"",
-    "typecheck": "tsc --noEmit",
-    "test:stress": "npm run build && node --test test/render.stress.mjs",
-    "test": "npm run build && node --test test/*.test.mjs"
-  },
+  "files": [
+    "lib",
+    "README.md",
+    "LICENSE"
+  ],
   "exports": {
     ".": {
       "import": "./lib/index.js"
     },
     "./package": "./package.json"
   },
-  "dependencies": {
-    "jsxp": "^1.5.1",
-    "koa-router": "^14.0.0",
-    "react": "^19.3.1",
-    "sharp": "^0.34.5"
+  "scripts": {
+    "view": "node --import tsx --input-type=module -e \"import { createServer } from 'jsxp'; await createServer()\"",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:stress": "npm run build && node --test test/render.stress.mjs"
   },
   "keywords": [
     "alemonjs",
@@ -37,5 +36,11 @@
     "type": "git",
     "url": "https://github.com/Looking08/yunzai-plugin-quote-card.git"
   },
-  "gitHead": "7fc814eb9fbaa1639b862800ad706d91d43188dd"
+  "dependencies": {
+    "jsxp": "^1.5.1",
+    "koa-router": "^14.0.0",
+    "react": "^19.3.1",
+    "sharp": "^0.34.5"
+  },
+  "gitHead": "cddea8c04727b4472e48202fc24bdb5b75cb68ad"
 }
