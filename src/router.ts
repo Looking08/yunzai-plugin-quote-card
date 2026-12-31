@@ -13,8 +13,8 @@ import { CARD_EVENTS, MESSAGE_EVENTS } from './services/message/types';
  *   /名言帮助          图片版功能说明
  */
 
-/** 默认展示 /，兼容全角斜杠、旧前缀和无前缀输入。 */
-const PREFIX = '[/／#＃!！]?';
+/** 附件标签之外的命令必须以半角 / 开头。 */
+const PREFIX = '/';
 
 /**
  * QQ 官方机器人（qq-bot）的正文会把附件拼成标签放在文字前面，形如

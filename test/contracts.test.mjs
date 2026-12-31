@@ -43,21 +43,20 @@ test('插件注册和群聊、私聊路由', async () => {
     assert.equal(primary.length, 1, command);
     for (const prefix of ['／', '#', '＃', '!', '！', '']) {
       const matches = routes.filter(r => r.regular.test(prefix + command));
-      assert.equal(matches.length, 1, prefix + command);
-      assert.equal(matches[0], primary[0]);
+      assert.equal(matches.length, 0, prefix + command);
     }
   }
   for (const cmd of [
-    '＃名言',
-    '名言帮助',
+    '/名言',
+    '/名言帮助',
     '/名言照片列表',
-    '<attachmentType="image/jpeg">#名言添加照片12',
-    '！名言删除照片1'
+    '<attachmentType="image/jpeg">/名言添加照片12',
+    '/名言删除照片1'
   ]) {
     const matches = routes.filter(r => r.regular.test(cmd));
     assert.equal(matches.length, 1);
     assert.deepEqual(matches[0].events.slice(0, 2), ['message.create', 'private.message.create']);
-    assert.equal(matches[0].events.includes('interaction.create'), /名言帮助|名言照片列表|＃名言/.test(cmd));
+    assert.equal(matches[0].events.includes('interaction.create'), /名言帮助|名言照片列表|^\/名言$/.test(cmd));
     assert.equal(typeof (await matches[0].load()).default, 'function');
   }
   for (const cmd of [
