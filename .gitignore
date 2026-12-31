@@ -1,3 +1,13 @@
 node_modules/
-.DS_Store
+__pycache__/
+# 依赖与构建产物
+node_modules/
+lib/
+dist/
+
+# 运行时数据：名言卡片背景、分辨率设置
+data/
+
+# 日志与系统文件
 *.log
+.DS_Store
