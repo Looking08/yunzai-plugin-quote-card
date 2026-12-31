@@ -6,27 +6,26 @@
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",
-  "scripts": {
-    "build": "lvy build && node scripts/assets.mjs",
-    "view": "node --import tsx --input-type=module -e \"import { createServer } from 'jsxp'; await createServer()\"",
-    "typecheck": "tsc --noEmit",
-    "test:stress": "npm run build && node --test test/render.stress.mjs",
-    "test": "npm run build && node --test test/*.test.mjs"
-  },
+  "files": [
+    "lib",
+    "README.md",
+    "LICENSE"
+  ],
   "exports": {
     ".": {
       "import": "./lib/index.js"
     },
     "./package": "./package.json"
   },
-  "dependencies": {
-    "jsxp": "^1.5.1",
-    "koa-router": "^14.0.0",
-    "react": "^19.3.1",
-    "sharp": "^0.34.5"
+  "scripts": {
+    "view": "node --import tsx --input-type=module -e \"import { createServer } from 'jsxp'; await createServer()\"",
+    "build": "lvy build && node scripts/assets.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:stress": "npm run build && node --test test/render.stress.mjs"
   },
   "devDependencies": {
-    "@alemonjs/qq-bot": "2.1.63",
+    "@alemonjs/qq-bot": "2.1.64",
     "@types/node": "^26.6.5",
     "alemonjs": "^2.1.150",
     "lvyjs": "^0.4.0",
@@ -45,5 +44,12 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/Looking08/yunzai-plugin-quote-card.git"
+  },
+  "packageManager": "yarn@1.22.22",
+  "dependencies": {
+    "jsxp": "^1.5.1",
+    "koa-router": "^14.0.0",
+    "react": "^19.3.1",
+    "sharp": "^0.34.5"
   }
 }

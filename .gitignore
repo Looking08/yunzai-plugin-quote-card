@@ -9,3 +9,11 @@ data/
 # 日志与系统文件
 *.log
 .DS_Store
+
+# Local development
+.env
+.env.local
+.eslintcache
+.cache/
+coverage/
+/alemon.config.yaml

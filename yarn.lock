@@ -2,10 +2,10 @@
 # yarn lockfile v1
 
 
-"@alemonjs/qq-bot@2.1.63":
-  version "2.1.63"
-  resolved "https://registry.npmmirror.com/@alemonjs/qq-bot/-/qq-bot-2.1.63.tgz#715782b53b19b020368594a3cdb9c643a2b348b1"
-  integrity sha512-SnJEvN7JCJ8hB2wl9W8taQ8SjlY+F49n5ZdaSIRMkDx1YEVFXt/THMYtuC3biONF1HNSYzyqGUkI7ZBMAPpb0Q==
+"@alemonjs/qq-bot@2.1.64":
+  version "2.1.64"
+  resolved "https://registry.npmjs.org/@alemonjs/qq-bot/-/qq-bot-2.1.64.tgz#d101cc90245def6bd7b0d15df0fc3d759ebca658"
+  integrity sha512-5EQ4Qxe6MLjyMs5tQpVx0rjLb9g24G371C2zpDGateHXKy8j/M4BD9qvyv7FdASFJ6q8WvBDcQOXYmpNK5bofg==
   dependencies:
     "@noble/curves" "^1.7.0"
     axios "^1.4.0"
