@@ -3,9 +3,6 @@ import { Sheet } from '../components/Page';
 import { Icon } from '../components/Icon';
 import { cover, red, gold, ink, serif } from '../theme';
 
-// JSXP 在整段 HTML 中匹配 CSS url()。相邻文本节点在 SSR 中以注释分隔，显示内容不变。
-const literal = (value: string) => value.split(/(?<=url)(?=\()/i);
-
 type Props = {
   bgColor?: string;
   bgImage?: string;
@@ -139,7 +136,7 @@ export default function QuoteCard({
               color: ink
             }}
           >
-            {literal(content)}
+            {content}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: px(19) }}>
             <div
@@ -165,7 +162,7 @@ export default function QuoteCard({
               )}
             </div>
             <b style={{ fontSize: px(32 + 10 * unit((h - 1200) / 800)), overflowWrap: 'anywhere', minWidth: 0, color: ink }}>
-              {literal(senderName)}
+              {senderName}
             </b>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import {requestSignal} from '../../app/requests';
+import { requestSignal } from '../../app/requests';
 import { randomUUID } from 'node:crypto';
 import type { CardEvent } from './types';
 
@@ -7,7 +7,7 @@ type Pending = { confirmed?: boolean; timer: NodeJS.Timeout; expires: number; to
 const pending = new Map<string, Pending>();
 
 function key(event: CardEvent, kind: string) {
-  if(requestSignal().aborted)return;
+  if (requestSignal().aborted) return;
   const room = event.IsPrivate ? 'private' : event.ChannelId || event.GuildId;
   if (!room || !event.UserId || !event.BotId) return;
   return JSON.stringify([kind, event.Platform, event.BotId, event.IsPrivate, event.GuildId, room, event.UserId]);

@@ -1,4 +1,4 @@
-import {scoped} from '../../app/requests';
+import { scoped } from '../../app/requests';
 import { canManage } from '../../features/background/access';
 import { useCardEvent } from '../../services/message/types';
 import { sendCard } from '../../services/message/cardReply';

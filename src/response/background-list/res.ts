@@ -1,4 +1,4 @@
-import {scoped} from '../../app/requests';
+import { scoped } from '../../app/requests';
 import { galleryVisible } from '../../features/background/access';
 import { MAX_SLOT, collectBgItems, renderBackgroundList, listBgSlots } from '../../features/background/service';
 import { galleryPage, more, instructions } from '../../features/background/actions';

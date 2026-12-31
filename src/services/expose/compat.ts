@@ -1,4 +1,4 @@
-import {scoped} from '../../app/requests';
+import { scoped, requestSignal } from '../../app/requests';
 import * as alemon from 'alemonjs';
 
 export type $Any = Record<string, any>;
@@ -31,4 +31,14 @@ type ActionSpec = {
   handler: (input: any, context?: any) => any;
 };
 
-export const action = (spec: ActionSpec) => { const guarded={...spec,handler:scoped(spec.handler)};return typeof ExposeApi?.action === 'function' ? ExposeApi.action(guarded) : guarded; };
+export const action = (spec: ActionSpec) => {
+  const guarded = {
+    ...spec,
+    handler: scoped(async (input: any, context?: any) => {
+      const result = await spec.handler(input, context);
+      requestSignal().throwIfAborted();
+      return result;
+    })
+  };
+  return typeof ExposeApi?.action === 'function' ? ExposeApi.action(guarded) : guarded;
+};

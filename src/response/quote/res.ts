@@ -1,4 +1,4 @@
-import {scoped} from '../../app/requests';
+import { scoped } from '../../app/requests';
 import { galleryVisible, customAllowed } from '../../features/background/access';
 import { offerRetry, takeRetry } from '../../services/message/session';
 import type { CardEvent } from '../../services/message/types';

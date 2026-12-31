@@ -15,9 +15,7 @@ export function previewTile(file: string, limit = 1600) {
   return renderPrepared(
     async files => {
       const snapshot = await files.snapshot(file);
-      const {width,height}=await decoder(snapshot).metadata();
-      await files.reserve(width*height);
-      if (!(await validImage(snapshot))) throw new Error('背景图片不可读');
+      if (!(await validImage(snapshot, files))) throw new Error('背景图片不可读');
       return sheet(
         React.createElement('img', {
           src: encodeURIComponent(snapshot),
@@ -68,16 +66,19 @@ export class UploadPreview {
         style: { display: 'block', width: 360, height: 256, objectFit: 'contain', background: '#fcf6e9' }
       })
     );
-    return renderPrepared(async files=>{
-      await files.reserve(this.pixels);
-      return sheet(content, {
-        display: 'grid',
-        gridTemplateColumns: 'repeat(' + columns + ',360px)',
-        padding: 12,
-        gap: 12,
-        background: '#e4dbc6'
-      });},
-      90
+    return renderPrepared(
+      async files => {
+        await files.reserve(this.pixels);
+        return sheet(content, {
+          display: 'grid',
+          gridTemplateColumns: 'repeat(' + columns + ',360px)',
+          padding: 12,
+          gap: 12,
+          background: '#e4dbc6'
+        });
+      },
+      90,
+      { pixels: this.pixels + this.count * 360 * 256 }
     );
   }
 

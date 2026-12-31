@@ -1,4 +1,4 @@
-import {requestSignal} from '../../app/requests';
+import { requestSignal } from '../../app/requests';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -116,7 +116,9 @@ async function ensureThumb(slot: number, file: string) {
       const tmp = path.join(THUMB_DIR, randomUUID());
       try {
         await fs.writeFile(tmp, buf, { flag: 'wx' });
+        requestSignal().throwIfAborted();
         await invalidateThumb(slot);
+        requestSignal().throwIfAborted();
         await fs.rename(tmp, out);
         return out;
       } finally {

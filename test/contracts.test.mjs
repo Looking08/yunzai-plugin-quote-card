@@ -17,7 +17,7 @@ test.after(async () => {
 const { default: plugin } = await import('../lib/index.js');
 const { registerQuoteCard } = await import('../lib/router.js');
 const { resolveQuoted } = await import('../lib/infrastructure/platform/quoted.js');
-const { enqueue, openQueue, closeQueue } = await import('../lib/services/renderer/queue.js');
+const { renderPrepared, warmupRenderer, disposeRenderer } = await import('../lib/services/renderer/index.js');
 const { koaRouter, responseRouter, expose } = plugin.callback.register();
 
 test('插件注册和群聊、私聊路由', async () => {
@@ -47,7 +47,13 @@ test('插件注册和群聊、私聊路由', async () => {
       assert.equal(matches[0], primary[0]);
     }
   }
-  for (const cmd of ['＃名言', '名言帮助', '/名言照片列表', '<attachmentType="image/jpeg">#名言添加照片12', '！名言删除照片1']) {
+  for (const cmd of [
+    '＃名言',
+    '名言帮助',
+    '/名言照片列表',
+    '<attachmentType="image/jpeg">#名言添加照片12',
+    '！名言删除照片1'
+  ]) {
     const matches = routes.filter(r => r.regular.test(cmd));
     assert.equal(matches.length, 1);
     assert.deepEqual(matches[0].events.slice(0, 2), ['message.create', 'private.message.create']);
@@ -121,7 +127,10 @@ test('管理页面与配置接口保持兼容', async () => {
     assert.equal(ctx.status, 200);
     return path === 'admin' ? ctx.body : JSON.parse(ctx.body).data;
   };
-  assert.equal(await invoke('admin', 'GET'), await readFile(new URL('../frontend/index.html', import.meta.url), 'utf8'));
+  assert.equal(
+    await invoke('admin', 'GET'),
+    await readFile(new URL('../frontend/index.html', import.meta.url), 'utf8')
+  );
   const settings = {
     width: 1280,
     height: 640,
@@ -171,31 +180,32 @@ test('Expose 九个动作和默认写权限', async () => {
   }
 });
 
-test('失败任务不阻塞队列，卸载排空、重复卸载和重新加载', async () => {
-  const order = [];
-  const fail = enqueue(async () => {
-    order.push(1);
-    throw new Error('failed');
+test('素材失败后队列可用，卸载幂等，重新加载创建新实例', async t => {
+  const { BrowserManager } = await import('jsxp');
+  const seen = new Set();
+  t.mock.method(BrowserManager.prototype, 'render', async function () {
+    seen.add(this);
+    return Buffer.from('ok');
   });
-  const next = enqueue(async () => {
-    order.push(2);
-  });
-  const close = closeQueue(async () => {
-    order.push(3);
-  });
-  const again = closeQueue(async () => {
-    order.push(0);
-  });
+  warmupRenderer();
   await assert.rejects(
-    enqueue(async () => {}),
+    renderPrepared(async () => {
+      throw Error('failed');
+    }),
+    /failed/
+  );
+  await renderPrepared(async () => null);
+  const closing = disposeRenderer();
+  assert.equal(disposeRenderer(), closing);
+  await assert.rejects(
+    renderPrepared(async () => assert.fail()),
     /已卸载/
   );
-  openQueue();
-  const reload = enqueue(async () => {
-    order.push(4);
-  });
-  await Promise.all([assert.rejects(fail, /failed/), next, close, again, reload]);
-  assert.deepEqual(order, [1, 2, 3, 4]);
+  warmupRenderer();
+  await renderPrepared(async () => null);
+  assert.equal(seen.size, 2);
+  await disposeRenderer();
+  warmupRenderer();
 });
 
 test('超多换行按像素预算降分辨率，超出安全范围明确拒绝', async () => {

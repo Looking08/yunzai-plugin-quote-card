@@ -10,17 +10,19 @@ let heavy = Promise.resolve();
 export class RenderFiles {
   private dir?: Promise<string>;
   private index = 0;
-  private pixels=0;
-  private turn?:Promise<void>;
-  private release?:()=>void;
-  constructor(readonly signal:AbortSignal=new AbortController().signal){}
-  async reserve(pixels:number){
+  private pixels = 0;
+  private turn?: Promise<void>;
+  private release?: () => void;
+  constructor(readonly signal: AbortSignal = new AbortController().signal) {}
+  async reserve(pixels: number) {
     this.signal.throwIfAborted();
-    this.pixels+=pixels;
-    if(this.pixels>12_000_000 && !this.turn){
-      this.turn=heavy;
-      const done=new Promise<void>(resolve=>{this.release=resolve;});
-      heavy=this.turn.then(()=>done);
+    this.pixels += pixels;
+    if (this.pixels > 12_000_000 && !this.turn) {
+      this.turn = heavy;
+      const done = new Promise<void>(resolve => {
+        this.release = resolve;
+      });
+      heavy = this.turn.then(() => done);
     }
     await this.turn;
     this.signal.throwIfAborted();

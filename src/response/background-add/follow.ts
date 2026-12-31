@@ -1,4 +1,4 @@
-import {scoped} from '../../app/requests';
+import { scoped } from '../../app/requests';
 import { canManage } from '../../features/background/access';
 import { listBgSlots, MAX_SLOT } from '../../features/background/service';
 import { gallery } from '../../features/quote/actions';

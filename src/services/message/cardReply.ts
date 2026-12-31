@@ -1,4 +1,4 @@
-import {requestSignal} from '../../app/requests';
+import { requestSignal } from '../../app/requests';
 import { rejection } from './receipt';
 import { Format, ResultCode, useMessage } from 'alemonjs';
 import { buttonLayout, keyboard } from './buttonLayout';
@@ -26,13 +26,13 @@ export async function sendCard(
     canSend?: () => Promise<boolean>;
   } = {}
 ) {
-  const signal=requestSignal();
+  const signal = requestSignal();
   const [message] = useMessage(event);
   const image = await Promise.resolve(rendered).catch(error => {
-    logger.error('[名言卡片] 出图失败', error);
+    if (!signal.aborted) logger.error('[名言卡片] 出图失败', error);
     return null;
   });
-  if(signal.aborted)return;
+  if (signal.aborted) return;
   const qq = event.Platform === 'qq-bot';
   const rows = qq ? buttonLayout(actions) : [];
   const appendCommands = (text: string, buttons: Rows, shown: string[] = []) => {
@@ -56,14 +56,14 @@ export async function sendCard(
   const deliver = async (format: Format, buttons: Rows = []) => {
     // 渲染或重试期间可能收回相册权限，每次实际发送前重新检查。
     if (canSend && !(await canSend())) return;
-    if(signal.aborted)return;
+    if (signal.aborted) return;
     if (buttons.length) format.addButtonGroup(keyboard(buttons));
     const interaction = event.name === 'interaction.create' || event.name === 'private.interaction.create';
     const target = interaction ? { eventId: event.EventId || event.MessageId } : { replyId: event.MessageId };
     const results = await message.send({ format, ...(qq ? target : {}) });
     const result = results?.length === 1 ? results[0] : undefined;
     if (result?.code === ResultCode.Ok) {
-      if(!signal.aborted)onDelivered?.();
+      if (!signal.aborted) onDelivered?.();
       return;
     }
     if (!qq || !result) return;
@@ -83,7 +83,7 @@ export async function sendCard(
       if (!retryFailure) return;
     }
   }
-  if(signal.aborted)return;
+  if (signal.aborted) return;
   const textRows = qq && onFailure ? buttonLayout(onFailure()) : rows;
   const reason = await deliver(Format.create().addText(fallback), textRows);
   if (textRows.length && reason && retryReasons.has(reason)) {

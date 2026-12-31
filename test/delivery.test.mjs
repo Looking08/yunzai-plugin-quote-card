@@ -9,7 +9,9 @@ const dir = await mkdtemp(join(tmpdir(), 'quote-delivery-'));
 process.chdir(dir);
 const { createTestApp } = await import('alemonjs/testing');
 const { createResult, ResultCode, getConfig } = await import('alemonjs');
-const { handleFrameworkAction } = await import(new URL('./framework-actions.js', import.meta.resolve('@alemonjs/qq-bot')));
+const { handleFrameworkAction } = await import(
+  new URL('./framework-actions.js', import.meta.resolve('@alemonjs/qq-bot'))
+);
 const { default: plugin } = await import('../lib/index.js');
 const { sendCard } = await import('../lib/services/message/cardReply.js');
 const { writeSettings } = await import('../lib/app/config.js');
@@ -147,7 +149,9 @@ test('点击导航、非公开权限与 OneBot 纯图', async () => {
   assert.deepEqual(await dispatch('interaction', '/名言用法'), [['Text', 'BT.group']]);
   assert.deepEqual(commands(requests.pop().body), ['/名言帮助']);
   assert.deepEqual(await dispatch('groupMessage', '/名言帮助', {}, 'onebot'), [['Image']]);
-  assert.deepEqual(await dispatch('privateMessage', '/名言照片列表', { IsMaster: true }), [['Image', 'Text', 'BT.group']]);
+  assert.deepEqual(await dispatch('privateMessage', '/名言照片列表', { IsMaster: true }), [
+    ['Image', 'Text', 'BT.group']
+  ]);
   assert.deepEqual(commands(requests.pop().body), ['/名言帮助', '/名言继续添加']);
 });
 
@@ -181,7 +185,10 @@ test('私聊交互可翻页，执行管理指令会重新检查身份', async ()
   for (let n = 2; n <= 12; n++) await writeFile(file + n + '.jpg', '');
   await writeFile(file + '25.jpg', await readFile(file + '1.jpg'));
   await app.clock.advance(1200);
-  const event = app.events.interaction({ private: true, platform: 'qq-bot', text: '/名言照片列表2' }, { IsMaster: true });
+  const event = app.events.interaction(
+    { private: true, platform: 'qq-bot', text: '/名言照片列表2' },
+    { IsMaster: true }
+  );
   const result = await app.dispatch(event);
   assert.deepEqual(result.errors.map(String), []);
   const { target, body } = requests.pop();
@@ -275,7 +282,10 @@ test('包含投递凭据时不重复发送，拒绝与超时分开处理', async
 
 test('等待图片只消费同用户同群的一条图片，支持取消与撤权', async () => {
   const asset = await readFile(new URL('../lib/assets/help-bg.jpg', import.meta.url));
-  const image = { IsMaster: true, MessageMedia: [{ Type: 'image', Url: 'data:image/jpeg;base64,' + asset.toString('base64') }] };
+  const image = {
+    IsMaster: true,
+    MessageMedia: [{ Type: 'image', Url: 'data:image/jpeg;base64,' + asset.toString('base64') }]
+  };
   const begin = async () => {
     await dispatch('interaction', '/名言继续添加', { IsMaster: true, EventId: 'click-id' });
     const { body } = requests.pop();
@@ -335,7 +345,8 @@ test('缺少删除编号不会删除一号，管理按钮只给主人', async ()
   await dispatch('groupMessage', '/名言删除照片', { IsMaster: true });
   assert.deepEqual(commands(requests.pop().body), ['/名言照片列表']);
   assert.ok(before.equals(await readFile(path)));
-  for (const cmd of ['/名言添加说明', '/名言继续添加', '/名言取消添加']) assert.deepEqual(await dispatch('interaction', cmd), []);
+  for (const cmd of ['/名言添加说明', '/名言继续添加', '/名言取消添加'])
+    assert.deepEqual(await dispatch('interaction', cmd), []);
   await dispatch('groupMessage', '/名言帮助', { IsMaster: true });
   assert.deepEqual(commands(requests.pop().body), ['/名言用法', '/名言照片列表', '/名言添加说明', '/名言继续添加']);
   await dispatch('groupMessage', '/名言');
@@ -344,7 +355,7 @@ test('缺少删除编号不会删除一号，管理按钮只给主人', async ()
 
 test('私聊批量添加只预览保存成功的图片，覆盖与失败分别反馈', async t => {
   const { Picture } = await import('jsxp');
-  const shots = t.mock.method(Picture.prototype, 'screenshot');
+  const shots = t.mock.method(Picture.prototype, 'screenshotPrepared');
   const sharp = (await import('sharp')).default;
   const media = async background => ({
     Type: 'image',
@@ -457,10 +468,15 @@ test('权限在渲染或重试期间变化时，停止发送相册和编号', as
 const owner = { IsMaster: true };
 const mediaFor = async () => ({
   Type: 'image',
-  Url: 'data:image/jpeg;base64,' + (await readFile(new URL('../lib/assets/help-bg.jpg', import.meta.url))).toString('base64')
+  Url:
+    'data:image/jpeg;base64,' +
+    (await readFile(new URL('../lib/assets/help-bg.jpg', import.meta.url))).toString('base64')
 });
 for (const [label, result] of [
-  ['明确拒绝', { code: ResultCode.Fail, media: { stage: 'send', rejectedBeforeDelivery: true, reason: 'PERMISSION_DENIED' } }],
+  [
+    '明确拒绝',
+    { code: ResultCode.Fail, media: { stage: 'send', rejectedBeforeDelivery: true, reason: 'PERMISSION_DENIED' } }
+  ],
   ['超时', { code: ResultCode.Fail, message: 'timeout' }],
   ['空回执', []],
   ['混合回执', [{ code: ResultCode.Ok }, { code: ResultCode.Fail }]]
@@ -576,7 +592,7 @@ test('整页缩略图失败保留编号和重试，恢复后部分损坏仍有�
     const { warmupRenderer } = await import('../lib/services/renderer/index.js');
     const image = await readFile(new URL('../lib/assets/help-bg.jpg', import.meta.url));
     await writeFile(file + '1.jpg', image);
-    const shots = t.mock.method(Picture.prototype, 'screenshot', async () => null);
+    const shots = t.mock.method(Picture.prototype, 'screenshotPrepared', async () => null);
     try {
       assert.deepEqual(await dispatch('privateMessage', '/名言照片列表', owner), [['Text', 'BT.group']]);
       const { body } = requests.pop();
@@ -595,7 +611,7 @@ test('批量预览失败仍确认保存，保留操作按钮', t =>
   isolatedGallery(async file => {
     const { Picture } = await import('jsxp');
     const { warmupRenderer } = await import('../lib/services/renderer/index.js');
-    t.mock.method(Picture.prototype, 'screenshot', async () => null);
+    t.mock.method(Picture.prototype, 'screenshotPrepared', async () => null);
     try {
       const a = await mediaFor();
       const sharp = (await import('sharp')).default;
@@ -621,6 +637,58 @@ test('批量预览失败仍确认保存，保留操作按钮', t =>
       warmupRenderer();
     }
   }));
+test('队列满时名言可重试，背景保存后仍反馈编号与快捷按钮', () =>
+  isolatedGallery(async file => {
+    const { renderPrepared } = await import('../lib/services/renderer/index.js');
+    const gate = Promise.withResolvers();
+    const full = Array.from({ length: 22 }, () =>
+      renderPrepared(async () => {
+        await gate.promise;
+        throw Error('释放占位');
+      }).catch(error => assert.match(error.message, /释放占位/))
+    );
+    try {
+      const ref = {
+        MessageContent: { replyReferenceId: 'x', elements: [{ referenceId: 'x', userName: '作者', text: '测试排队' }] }
+      };
+      assert.deepEqual(await dispatch('groupMessage', '/名言', ref), [['Text', 'BT.group']]);
+      assert.match(commands(requests.pop().body)[0], /^\/名言重试/);
+      assert.deepEqual(
+        await dispatch('privateMessage', '/名言添加照片', { ...owner, MessageMedia: [await mediaFor()] }),
+        [['Text', 'BT.group']]
+      );
+      const { body } = requests.pop();
+      assert.match(body.content, /已保存编号 1/);
+      assert.ok(commands(body).includes('/名言继续添加'));
+      assert.ok((await readFile(file + '1.jpg')).length);
+      assert.equal(uploads.length, 0);
+    } finally {
+      gate.resolve();
+      await Promise.all(full);
+    }
+  }));
+
+test('卸载后未送达的旧气泡和快捷按钮不补发，新请求可正常发送', async t => {
+  const { lifecycle } = await import('../lib/app/lifecycle.js');
+  const { Picture } = await import('jsxp');
+  const started = Promise.withResolvers(),
+    late = Promise.withResolvers();
+  const draw = t.mock.method(Picture.prototype, 'screenshotPrepared', async () => {
+    started.resolve();
+    return late.promise;
+  });
+  const old = dispatch('groupMessage', '/名言帮助');
+  assert.equal(await Promise.race([started.promise.then(() => true), old.then(() => false)]), true);
+  const done = lifecycle.onDispose();
+  lifecycle.onCreated();
+  late.resolve(Buffer.from('expired'));
+  await done;
+  assert.deepEqual(await old, []);
+  assert.equal(requests.length, 0);
+  draw.mock.restore();
+  assert.deepEqual(await dispatch('groupMessage', '/名言帮助'), [['Image', 'BT.group']]);
+});
+
 test('第100号占用仍可自动补位，已有文件不变', () =>
   isolatedGallery(async file => {
     for (const n of [1, 99, 100]) await writeFile(file + n + '.jpg', 'old');

@@ -1,4 +1,4 @@
-import {requestSignal} from '../../app/requests';
+import { requestSignal } from '../../app/requests';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 export const MAX_SLOT = 100;

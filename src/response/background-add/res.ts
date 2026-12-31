@@ -1,4 +1,4 @@
-import {scoped,requestSignal} from '../../app/requests';
+import { scoped, requestSignal } from '../../app/requests';
 import { canManage } from '../../features/background/access';
 import { UploadPreview } from '../../features/background/preview';
 import { endUpload } from '../../services/message/session';
@@ -82,7 +82,7 @@ export default scoped(async () => {
   const previews = new UploadPreview();
   try {
     for (let i = 0; i < targets.length; i++) {
-      if(requestSignal().aborted)return;
+      if (requestSignal().aborted) return;
       const { url, index } = targets[i];
       try {
         const buf = await downloadImage(url);

@@ -11,35 +11,40 @@ test.afterEach(async () => {
 
 test('单个异常不重建共享实例，不重发，不干扰并发任务', async t => {
   const seen = [];
-  const shots = t.mock.method(Picture.prototype, 'screenshot', async function (_, options) {
+  const shots = t.mock.method(BrowserManager.prototype, 'render', async function (_, options) {
     seen.push(this);
     assert.equal(this.getPreferredEngine(), 'shotium');
-    assert.equal(options.timeoutMs, 30000);
-    assert.equal(options.playwright, undefined);
+    assert.ok(options.timeoutMs > 0 && options.timeoutMs <= 30000);
     assert.ok(options.signal instanceof AbortSignal);
+    assert.equal(options.playwright, undefined);
     if (seen.length === 1) throw new Error('all renderers failed');
     return ok;
   });
-  await Promise.all([assert.rejects(renderPage(null), /生图失败/), renderPage(null).then(image => assert.equal(image, ok))]);
+  await Promise.all([
+    assert.rejects(renderPage(null), /生图失败/),
+    renderPage(null).then(image => assert.equal(image, ok))
+  ]);
   assert.equal(await renderPage(null), ok);
   assert.equal(new Set(seen).size, 1);
   assert.equal(shots.mock.callCount(), 3);
 });
 
-test('JSXP 原生编译超时后队列可用，关闭悬挂不阻塞重载', async t => {
+test('JSXP 编译超时后仍有可用名额，卡住的引擎关闭不阻塞重载', async t => {
   const schedule = globalThis.setTimeout;
-  t.mock.method(globalThis, 'setTimeout', (fn, ms, ...args) => schedule(fn, [30000, 2000].includes(ms) ? 10 : ms, ...args));
+  t.mock.method(globalThis, 'setTimeout', (fn, ms, ...args) => schedule(fn, ms >= 2000 ? 50 : ms, ...args));
   const compile = t.mock.method(Component.prototype, 'compile', () => new Promise(() => {}));
-  const stuck=Promise.withResolvers();
-  const close = t.mock.method(BrowserManager.prototype, 'dispose', () => stuck.promise);
   await assert.rejects(renderPage(null), /生图失败/);
   assert.equal(compile.mock.callCount(), 1);
+  compile.mock.restore();
+  t.mock.method(Shotium.prototype, 'start', async () => true);
+  t.mock.method(Shotium.prototype, 'render', async () => ok);
+  const stuck = Promise.withResolvers();
+  const close = t.mock.method(Shotium.prototype, 'close', () => stuck.promise);
+  assert.equal(await renderPage(null), ok);
   await disposeRenderer();
   assert.equal(close.mock.callCount(), 1);
   stuck.resolve();
-  close.mock.restore();
   warmupRenderer();
-  t.mock.method(Picture.prototype, 'screenshot', async () => ok);
   assert.equal(await renderPage(null), ok);
 });
 
@@ -47,7 +52,7 @@ test('卸载等待两个运行中的任务，重载不能提前占用空位', as
   const gates = [Promise.withResolvers(), Promise.withResolvers()];
   const started = Promise.withResolvers();
   const order = [];
-  t.mock.method(Picture.prototype, 'screenshot', async function () {
+  t.mock.method(BrowserManager.prototype, 'render', async function () {
     const i = order.length;
     order.push(i);
     if (i === 1) started.resolve();
@@ -72,15 +77,22 @@ test('两个独立请求连续失败，冷却时跳过素材准备，恢复后�
   let now = 10000;
   t.mock.method(Date, 'now', () => now);
   let calls = 0;
-  t.mock.method(Picture.prototype, 'screenshot', async () => (++calls <= 2 ? null : ok));
+  for (const Engine of [Shotium, Playwright, Puppeteer]) {
+    t.mock.method(Engine.prototype, 'start', async () => true);
+    t.mock.method(Engine.prototype, 'close', async () => {});
+    t.mock.method(Engine.prototype, 'render', async () => {
+      if (++calls <= 6) throw Error('Target closed');
+      return ok;
+    });
+  }
   await assert.rejects(renderPage(null), /生图失败/);
-  assert.equal(calls, 1);
+  assert.equal(calls, 3);
   await assert.rejects(renderPage(null), /生图失败/);
   await assert.rejects(
     renderPrepared(async () => assert.fail()),
     /暂不可用/
   );
-  assert.equal(calls, 2);
+  assert.equal(calls, 6);
   now += 5001;
   assert.equal(await renderPage(null), ok);
 });
@@ -88,7 +100,7 @@ test('两个独立请求连续失败，冷却时跳过素材准备，恢复后�
 test('并发任务在队列内准备素材，单次素材错误不会触发浏览器冷却', async t => {
   let active = 0,
     peak = 0;
-  t.mock.method(Picture.prototype, 'screenshot', async () => ok);
+  t.mock.method(BrowserManager.prototype, 'render', async () => ok);
   await assert.rejects(
     renderPrepared(async () => {
       throw Error('bad input');
@@ -141,7 +153,8 @@ test('批量预览最多取前 12 张，只截一次，结束后释放快照', a
     .toBuffer();
   const preview = new UploadPreview();
   let paths;
-  const shots = t.mock.method(Picture.prototype, 'screenshot', async ({ component }) => {
+  const shots = t.mock.method(Picture.prototype, 'screenshotPrepared', async (prepare, options) => {
+    const { component } = await prepare(options.signal);
     paths = component.props.children.props.children.map(el => decodeURIComponent(el.props.src));
     assert.equal(paths.length, 12);
     assert.deepEqual(await readFile(paths[0]), sample);

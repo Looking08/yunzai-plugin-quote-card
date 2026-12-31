@@ -1,4 +1,4 @@
-import {startRequests,stopRequests} from './requests';
+import { startRequests, stopRequests } from './requests';
 import { clearSessions } from '../services/message/session';
 import { warmupRenderer, disposeRenderer } from '../services/renderer';
 

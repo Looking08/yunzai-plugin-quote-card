@@ -1,3 +1,4 @@
+import { requestSignal } from './requests';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import fs from 'node:fs/promises';
@@ -85,6 +86,7 @@ export const writeSettings = (patch: Partial<CardSettings>): Promise<CardSetting
     const tmp = SETTINGS_FILE + '.' + randomUUID();
     try {
       await fs.writeFile(tmp, JSON.stringify(next, null, 2), { flag: 'wx', mode: 0o600 });
+      requestSignal().throwIfAborted();
       await fs.rename(tmp, SETTINGS_FILE);
       configured = true;
       return next;

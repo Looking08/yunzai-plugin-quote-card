@@ -1,10 +1,10 @@
-import {requestSignal} from '../../app/requests';
+import { requestSignal } from '../../app/requests';
 const UA = 'Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36';
 
 /** 下载远程图片（5 秒超时：头像是可选项，不能因为 qlogo 慢就把整张卡片拖住） */
-export const downloadImage = async (url: string, timeoutMs = 5000, owner=requestSignal()): Promise<Buffer> => {
+export const downloadImage = async (url: string, timeoutMs = 5000, owner = requestSignal()): Promise<Buffer> => {
   const init: RequestInit = { headers: { 'User-Agent': UA }, redirect: 'follow' };
-  init.signal=AbortSignal.any([owner,AbortSignal.timeout(timeoutMs)]);
+  init.signal = AbortSignal.any([owner, AbortSignal.timeout(timeoutMs)]);
   init.signal.throwIfAborted();
   const res = await fetch(url, init);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);

@@ -1,4 +1,4 @@
-import {scoped} from './app/requests';
+import { requestSignal, scoped } from './app/requests';
 import sharp from 'sharp';
 import path from 'node:path';
 import fs from 'node:fs/promises';
@@ -14,6 +14,7 @@ type Ctx = any;
 const MAX_BODY = 16 * 1024 * 1024;
 
 const ok = (ctx: Ctx, data: unknown = null, message = 'ok') => {
+  requestSignal().throwIfAborted();
   ctx.status = 200;
   ctx.type = 'application/json; charset=utf-8';
   ctx.body = JSON.stringify({ code: 200, message, data });
@@ -111,168 +112,195 @@ const listBackgrounds = async () => {
  */
 export const registerQuoteCardHttp = (router: any) => {
   // 管理页
-  router.get('/quote-card/admin', scoped(async (ctx: Ctx) => {
-    ctx.status = 200;
-    ctx.type = 'text/html; charset=utf-8';
-    ctx.body = await fs.readFile(new URL('./assets/admin.html', import.meta.url), 'utf8');
-  }));
+  router.get(
+    '/quote-card/admin',
+    scoped(async (ctx: Ctx) => {
+      ctx.status = 200;
+      ctx.type = 'text/html; charset=utf-8';
+      ctx.body = await fs.readFile(new URL('./assets/admin.html', import.meta.url), 'utf8');
+    })
+  );
 
   // 读取设置
-  router.get('/quote-card/settings', scoped(async (ctx: Ctx) => {
-    try {
-      ok(ctx, await readSettings(), '卡片设置');
-    } catch (err) {
-      fail(ctx, (err as Error).message, 500);
-    }
-  }));
+  router.get(
+    '/quote-card/settings',
+    scoped(async (ctx: Ctx) => {
+      try {
+        ok(ctx, await readSettings(), '卡片设置');
+      } catch (err) {
+        fail(ctx, (err as Error).message, 500);
+      }
+    })
+  );
 
   // 保存设置
-  router.post('/quote-card/settings', scoped(async (ctx: Ctx) => {
-    try {
-      const body = await readJson(ctx);
-      const saved = await writeSettings(body as Partial<CardSettings>);
-      logger.info(`[名言卡片] 分辨率更新为 ${saved.width}x${saved.height} (q=${saved.quality})`);
-      ok(ctx, saved, '设置已保存');
-    } catch (err) {
-      fail(ctx, (err as Error).message);
-    }
-  }));
+  router.post(
+    '/quote-card/settings',
+    scoped(async (ctx: Ctx) => {
+      try {
+        const body = await readJson(ctx);
+        const saved = await writeSettings(body as Partial<CardSettings>);
+        logger.info(`[名言卡片] 分辨率更新为 ${saved.width}x${saved.height} (q=${saved.quality})`);
+        ok(ctx, saved, '设置已保存');
+      } catch (err) {
+        fail(ctx, (err as Error).message);
+      }
+    })
+  );
 
   // 背景列表
-  router.get('/quote-card/backgrounds', scoped(async (ctx: Ctx) => {
-    try {
-      ok(ctx, await listBackgrounds(), '背景列表');
-    } catch (err) {
-      fail(ctx, (err as Error).message, 500);
-    }
-  }));
+  router.get(
+    '/quote-card/backgrounds',
+    scoped(async (ctx: Ctx) => {
+      try {
+        ok(ctx, await listBackgrounds(), '背景列表');
+      } catch (err) {
+        fail(ctx, (err as Error).message, 500);
+      }
+    })
+  );
 
   // 上传（base64 / data URL）
-  router.post('/quote-card/backgrounds', scoped(async (ctx: Ctx) => {
-    try {
-      const body = await readJson(ctx);
-      const slot = parseSlot(body.slot);
-      if (!slot) {
-        fail(ctx, `槽位需在 1–${MAX_SLOT} 之间`);
-        return;
-      }
+  router.post(
+    '/quote-card/backgrounds',
+    scoped(async (ctx: Ctx) => {
+      try {
+        const body = await readJson(ctx);
+        const slot = parseSlot(body.slot);
+        if (!slot) {
+          fail(ctx, `槽位需在 1–${MAX_SLOT} 之间`);
+          return;
+        }
 
-      const buf = decodeDataUrl(body.dataUrl);
-      if (!buf || !buf.length) {
-        fail(ctx, '图片数据无效，请上传图片文件');
-        return;
-      }
+        const buf = decodeDataUrl(body.dataUrl);
+        if (!buf || !buf.length) {
+          fail(ctx, '图片数据无效，请上传图片文件');
+          return;
+        }
 
-      const type = await saveBg(slot, buf);
-      ok(ctx, { slot, ext: type.ext, size: buf.length }, '背景已保存');
-    } catch (err) {
-      fail(ctx, (err as Error).message);
-    }
-  }));
+        const type = await saveBg(slot, buf);
+        ok(ctx, { slot, ext: type.ext, size: buf.length }, '背景已保存');
+      } catch (err) {
+        fail(ctx, (err as Error).message);
+      }
+    })
+  );
 
   // 通过 URL 保存
-  router.post('/quote-card/backgrounds/url', scoped(async (ctx: Ctx) => {
-    try {
-      const body = await readJson(ctx);
-      const slot = parseSlot(body.slot);
-      if (!slot) {
-        fail(ctx, `槽位需在 1–${MAX_SLOT} 之间`);
-        return;
-      }
+  router.post(
+    '/quote-card/backgrounds/url',
+    scoped(async (ctx: Ctx) => {
+      try {
+        const body = await readJson(ctx);
+        const slot = parseSlot(body.slot);
+        if (!slot) {
+          fail(ctx, `槽位需在 1–${MAX_SLOT} 之间`);
+          return;
+        }
 
-      const url = String(body.url ?? '').trim();
-      if (!/^https?:\/\//i.test(url)) {
-        fail(ctx, '请填写 http(s) 图片地址');
-        return;
-      }
+        const url = String(body.url ?? '').trim();
+        if (!/^https?:\/\//i.test(url)) {
+          fail(ctx, '请填写 http(s) 图片地址');
+          return;
+        }
 
-      const buf = await downloadImage(url);
-      const type = await saveBg(slot, buf);
-      ok(ctx, { slot, ext: type.ext, size: buf.length }, '背景已保存');
-    } catch (err) {
-      fail(ctx, (err as Error).message);
-    }
-  }));
+        const buf = await downloadImage(url);
+        const type = await saveBg(slot, buf);
+        ok(ctx, { slot, ext: type.ext, size: buf.length }, '背景已保存');
+      } catch (err) {
+        fail(ctx, (err as Error).message);
+      }
+    })
+  );
 
   // 删除槽位
-  router.delete('/quote-card/backgrounds/:slot', scoped(async (ctx: Ctx) => {
-    try {
+  router.delete(
+    '/quote-card/backgrounds/:slot',
+    scoped(async (ctx: Ctx) => {
+      try {
+        const slot = parseSlot(ctx.params?.slot);
+        if (!slot) {
+          fail(ctx, `槽位需在 1–${MAX_SLOT} 之间`);
+          return;
+        }
+
+        const file = await findBgFile(slot);
+        if (!file) {
+          fail(ctx, `槽位 ${slot} 尚未设置背景`);
+          return;
+        }
+
+        await clearBgFile(slot);
+        ok(ctx, { slot }, '背景已删除');
+      } catch (err) {
+        fail(ctx, (err as Error).message);
+      }
+    })
+  );
+
+  // 缩略图 / 原图
+  router.get(
+    '/quote-card/backgrounds/:slot',
+    scoped(async (ctx: Ctx) => {
       const slot = parseSlot(ctx.params?.slot);
       if (!slot) {
-        fail(ctx, `槽位需在 1–${MAX_SLOT} 之间`);
+        ctx.status = 400;
+        ctx.body = 'invalid slot';
         return;
       }
 
       const file = await findBgFile(slot);
       if (!file) {
-        fail(ctx, `槽位 ${slot} 尚未设置背景`);
+        ctx.status = 404;
+        ctx.body = 'not found';
         return;
       }
 
-      await clearBgFile(slot);
-      ok(ctx, { slot }, '背景已删除');
-    } catch (err) {
-      fail(ctx, (err as Error).message);
-    }
-  }));
-
-  // 缩略图 / 原图
-  router.get('/quote-card/backgrounds/:slot', scoped(async (ctx: Ctx) => {
-    const slot = parseSlot(ctx.params?.slot);
-    if (!slot) {
-      ctx.status = 400;
-      ctx.body = 'invalid slot';
-      return;
-    }
-
-    const file = await findBgFile(slot);
-    if (!file) {
-      ctx.status = 404;
-      ctx.body = 'not found';
-      return;
-    }
-
-    const buf = await fs.readFile(file);
-    ctx.status = 200;
-    ctx.type = detectType(buf).mime;
-    ctx.set('Cache-Control', 'no-cache');
-    ctx.body = buf;
-  }));
+      const buf = await fs.readFile(file);
+      ctx.status = 200;
+      ctx.type = detectType(buf).mime;
+      ctx.set('Cache-Control', 'no-cache');
+      ctx.body = buf;
+    })
+  );
 
   // 生成预览图（验证分辨率/背景效果）
-  router.post('/quote-card/preview', scoped(async (ctx: Ctx) => {
-    try {
-      const body = await readJson(ctx);
+  router.post(
+    '/quote-card/preview',
+    scoped(async (ctx: Ctx) => {
+      try {
+        const body = await readJson(ctx);
 
-      const bgImage = await pickBackground();
+        const bgImage = await pickBackground();
 
-      const buf = await renderQuoteCard({
-        text: String(body.text ?? '人生若只如初见，何事秋风悲画扇。'),
-        senderName: String(body.senderName ?? '预览用户'),
-        qq: String(body.qq ?? '10001'),
-        bgImage
-      });
+        const buf = await renderQuoteCard({
+          text: String(body.text ?? '人生若只如初见，何事秋风悲画扇。'),
+          senderName: String(body.senderName ?? '预览用户'),
+          qq: String(body.qq ?? '10001'),
+          bgImage
+        });
 
-      if (!buf) {
-        fail(ctx, '预览生成失败');
-        return;
+        if (!buf) {
+          fail(ctx, '预览生成失败');
+          return;
+        }
+
+        const settings = await sharp(buf).metadata();
+        ok(
+          ctx,
+          {
+            image: `data:${detectType(buf).mime};base64,${buf.toString('base64')}`,
+            width: settings.width,
+            height: settings.height,
+            size: buf.length
+          },
+          '预览已生成'
+        );
+      } catch (err) {
+        fail(ctx, (err as Error).message, 500);
       }
-
-      const settings = await sharp(buf).metadata();
-      ok(
-        ctx,
-        {
-          image: `data:${detectType(buf).mime};base64,${buf.toString('base64')}`,
-          width: settings.width,
-          height: settings.height,
-          size: buf.length
-        },
-        '预览已生成'
-      );
-    } catch (err) {
-      fail(ctx, (err as Error).message, 500);
-    }
-  }));
+    })
+  );
 };
 
 const router = new KoaRouter({ prefix: '/api' });

@@ -57,7 +57,7 @@ npx alemonc add apps alemonjs-quote-card
 
 备份或迁移时，请保留机器人工作目录下的 `data/quote-card/`，其中包含设置和背景图。
 
-插件统一使用 jsxp 生图。默认使用 Shotium 输出 WebP，可安装 Chrome 或 Chromium 作为备用浏览器，并通过 `JSXP_EXECUTABLE_PATH` 指定浏览器可执行文件的绝对路径。最多同时处理两张图片。Shotium 渲染失败时，jsxp 可依次尝试 Playwright 和 Puppeteer。单次截图限时 30 秒，连续两次失败后暂停 5 秒，聊天保留文字和可用操作按钮。
+插件统一使用 JSXP 1.5.1 生图。默认使用 Shotium 生成 WebP。可安装 Chrome 或 Chromium 作为备用浏览器，并通过 `JSXP_EXECUTABLE_PATH` 指定其可执行文件的绝对路径。普通卡片最多同时处理两张，估算超过 1200 万像素的任务之间串行。最多另有 20 个任务排队，等待上限 15 秒。Shotium 渲染失败时，jsxp 可依次尝试 Playwright 和 Puppeteer。出队后素材准备与截图共用 30 秒，素材准备最多 10 秒。故障引擎由 JSXP 单独隔离并探测恢复。出图失败时，聊天保留文字和可用操作按钮。
 
 批量添加背景时，预览按保存顺序最多展示前 12 张，累计不超过 40 MiB 和 6400 万像素。超过预览上限仍会继续保存，实际结果以气泡中的编号为准。
 

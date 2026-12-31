@@ -59,11 +59,18 @@ test('真实引擎渲染卡片、帮助和背景列表', async t => {
       assert.ok(webp(await renderQuoteCard({ text: '长文排版测试。'.repeat(36), senderName: '测试' }), 640) > 960);
       await t.test('正文和署名中的 url()、路径、百分号按字面显示', async t => {
         const { Picture } = await import('jsxp');
-        const draw = Picture.prototype.screenshot;
+        const draw = Picture.prototype.screenshotPrepared;
         let html;
-        t.mock.method(Picture.prototype, 'screenshot', async function (options, config) {
-          html = await this.component.compile(options, 'local');
-          return draw.call(this, options, config);
+        t.mock.method(Picture.prototype, 'screenshotPrepared', async function (prepare, config) {
+          return draw.call(
+            this,
+            async signal => {
+              const options = await prepare(signal);
+              html = await this.component.compile(options, 'local');
+              return options;
+            },
+            config
+          );
         });
         const text = 'url(50%) url(/tmp) url(abc%xx)';
         const senderName = 'url(100%)';
@@ -74,7 +81,7 @@ test('真实引擎渲染卡片、帮助和背景列表', async t => {
       });
       await t.test('同时读取只生成一张缩略图，覆盖或删除后旧任务不能回写', async t => {
         const { Picture } = await import('jsxp');
-        const draw = Picture.prototype.screenshot;
+        const draw = Picture.prototype.screenshotPrepared;
         const color = background =>
           sharp({ create: { width: 80, height: 80, channels: 3, background } })
             .png()
@@ -83,7 +90,7 @@ test('真实引擎渲染卡片、帮助和背景列表', async t => {
           blue = await color('blue');
         let calls = 0;
         let mutate;
-        t.mock.method(Picture.prototype, 'screenshot', async function (...args) {
+        t.mock.method(Picture.prototype, 'screenshotPrepared', async function (...args) {
           calls++;
           const buf = await draw.apply(this, args);
           if (mutate) await mutate();
@@ -173,16 +180,23 @@ test('真实引擎渲染卡片、帮助和背景列表', async t => {
             React.createElement(
               'html',
               null,
-              React.createElement('body', { style: { width, height: 320, margin: 0, background: '#f8ebdc' } }, '名言卡片')
+              React.createElement(
+                'body',
+                { style: { width, height: 320, margin: 0, background: '#f8ebdc' } },
+                '名言卡片'
+              )
             )
           );
         const tasks = Array.from({ length: 10 }, (_, i) => draw(512 + i));
-        const results=Promise.allSettled(tasks);
+        const results = Promise.allSettled(tasks);
         const done = renderer.disposeRenderer();
         await assert.rejects(draw(900), /已卸载/);
         renderer.warmupRenderer();
         const next = draw(700);
-        (await results).forEach((result,i)=>{if(i<2)webp(result.value,512+i,320);else assert.match(result.reason.message,/已卸载/);});
+        (await results).forEach((result, i) => {
+          if (i < 2) webp(result.value, 512 + i, 320);
+          else assert.match(result.reason.message, /已卸载/);
+        });
         await done;
         webp(await next, 700, 320);
       });
