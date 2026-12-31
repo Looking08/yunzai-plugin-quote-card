@@ -1,13 +1,17 @@
 {
   "name": "alemonjs-quote-card",
   "version": "1.1.6",
-  "description": "名言卡片（quote-card）ALemonJS 版：引用一条消息生成名言卡片，支持自定义背景与分辨率，内置渲染引擎装完即用，并通过 Expose 向其他插件共享出图能力",
+  "description": "群名言卡片",
   "author": "Looking08",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",
   "scripts": {
-    "build": "lvy build && node -e \"require('fs').cpSync('src/quote-card/assets','lib/quote-card/assets',{recursive:true})\""
+    "build": "lvy build && node scripts/assets.mjs",
+    "view": "node --import tsx --input-type=module -e \"import { createServer } from 'jsxp'; await createServer()\"",
+    "typecheck": "tsc --noEmit",
+    "test:stress": "npm run build && node --test test/render.stress.mjs",
+    "test": "npm run build && node --test test/*.test.mjs"
   },
   "exports": {
     ".": {
@@ -16,26 +20,22 @@
     "./package": "./package.json"
   },
   "dependencies": {
-    "jsxp": "^1.4.0"
-  },
-  "optionalDependencies": {
-    "@pixel.js/shotium": "^0.12.4"
-  },
-  "peerDependencies": {
-    "alemonjs": ">=2.1.100"
+    "jsxp": "^1.5.0",
+    "koa-router": "^14.0.0",
+    "react": "^19.3.1",
+    "sharp": "^0.34.5"
   },
   "devDependencies": {
-    "@pixel.js/shotium": "^0.12.4",
+    "@alemonjs/qq-bot": "2.1.63",
     "@types/node": "^26.6.5",
-    "alemonjs": "^2.1.112",
-    "koa-router": "^14.0.0",
-    "lvyjs": "^0.3.1"
+    "alemonjs": "^2.1.150",
+    "lvyjs": "^0.4.0",
+    "tsx": "^4.23.12",
+    "typescript": "^7.1.2"
   },
   "keywords": [
     "alemonjs",
-    "quote-card",
-    "名言",
-    "名言卡片"
+    "quote-card"
   ],
   "publishConfig": {
     "registry": "https://registry.npmjs.org",

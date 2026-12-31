@@ -1,0 +1,11 @@
+import { fileURLToPath } from 'node:url';
+export const ink = '#163f40';
+export const teal = '#23665f';
+export const red = '#ae452a';
+export const muted = '#516965';
+export const gold = '#be8b49';
+export const line = '#dbc9ab';
+export const paper = '#fcf6e9';
+export const serif = '"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif';
+export const sans = '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif';
+export const cover = encodeURIComponent(fileURLToPath(new URL('../../assets/backgrounds/letter.png', import.meta.url)));
