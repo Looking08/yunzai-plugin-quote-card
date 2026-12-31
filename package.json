@@ -1,6 +1,6 @@
 {
   "name": "alemonjs-quote-card",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "description": "群名言卡片",
   "author": "Looking08",
   "license": "MIT",
@@ -42,5 +42,5 @@
     "react": "^19.3.1",
     "sharp": "^0.34.5"
   },
-  "gitHead": "cddea8c04727b4472e48202fc24bdb5b75cb68ad"
+  "gitHead": "699c3d21eeee862fa9abe9f31c967fa36a43365c"
 }
