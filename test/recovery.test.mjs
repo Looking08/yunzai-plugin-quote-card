@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Picture, BrowserManager, Component, Playwright, Puppeteer } from 'jsxp';
+import { Picture, BrowserManager, Component, Playwright, Puppeteer, Shotium } from 'jsxp';
 import { renderPage, renderPrepared, disposeRenderer, warmupRenderer } from '../lib/services/renderer/index.js';
 
 const ok = Buffer.from('image');
@@ -13,9 +13,10 @@ test('单个异常不重建共享实例，不重发，不干扰并发任务', as
   const seen = [];
   const shots = t.mock.method(Picture.prototype, 'screenshot', async function (_, options) {
     seen.push(this);
-    assert.equal(this.getPreferredEngine(), 'playwright');
+    assert.equal(this.getPreferredEngine(), 'shotium');
     assert.equal(options.timeoutMs, 30000);
-    assert.equal(options.playwright.maxContextPoolSize, 2);
+    assert.equal(options.playwright, undefined);
+    assert.ok(options.signal instanceof AbortSignal);
     if (seen.length === 1) throw new Error('all renderers failed');
     return ok;
   });
@@ -30,7 +31,7 @@ test('JSXP 原生编译超时后队列可用，关闭悬挂不阻塞重载', asy
   t.mock.method(globalThis, 'setTimeout', (fn, ms, ...args) => schedule(fn, [30000, 2000].includes(ms) ? 10 : ms, ...args));
   const compile = t.mock.method(Component.prototype, 'compile', () => new Promise(() => {}));
   const stuck=Promise.withResolvers();
-  const close = t.mock.method(BrowserManager.prototype, 'close', () => stuck.promise);
+  const close = t.mock.method(BrowserManager.prototype, 'dispose', () => stuck.promise);
   await assert.rejects(renderPage(null), /生图失败/);
   assert.equal(compile.mock.callCount(), 1);
   await disposeRenderer();
@@ -107,11 +108,13 @@ test('并发任务在队列内准备素材，单次素材错误不会触发浏�
   assert.equal(peak, 2);
 });
 
-test('两个浏览器均无法启动时每种仅尝试一次，插件不追加重试', async t => {
+test('三个渲染引擎均无法启动时每种仅尝试一次，插件不追加重试', async t => {
+  const shotium = t.mock.method(Shotium.prototype, 'start', async () => false);
   const primary = t.mock.method(Playwright.prototype, 'start', async () => false);
   const backup = t.mock.method(Puppeteer.prototype, 'start', async () => false);
   const { createElement } = await import('react');
   await assert.rejects(renderPage(createElement('div', null, '测试')), /生图失败/);
+  assert.equal(shotium.mock.callCount(), 1);
   assert.equal(primary.mock.callCount(), 1);
   assert.equal(backup.mock.callCount(), 1);
 });

@@ -20,7 +20,7 @@
     "./package": "./package.json"
   },
   "dependencies": {
-    "jsxp": "^1.5.0",
+    "jsxp": "^1.5.1",
     "koa-router": "^14.0.0",
     "react": "^19.3.1",
     "sharp": "^0.34.5"

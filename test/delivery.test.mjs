@@ -30,7 +30,7 @@ const uploads = [],
   requests = [];
 let failure;
 const upload = async (_, body) => {
-  uploads.push(Buffer.from(body.file_data, 'base64').readUInt16BE(0));
+  uploads.push(Buffer.from(body.file_data, 'base64').toString('ascii', 8, 12));
   return { file_info: 'local-image' };
 };
 const post = target => async (_, body) => {
@@ -127,7 +127,7 @@ test('QQ 群和私聊各自只投递一条图片键盘消息', async () => {
       assert.deepEqual(await dispatch(mode + 'Message', text, quote), [
         text === '/名言照片列表' ? ['Image', 'Text', 'BT.group'] : ['Image', 'BT.group']
       ]);
-      assert.deepEqual(uploads.splice(0), [0xffd8]);
+      assert.deepEqual(uploads.splice(0), ['WEBP']);
       assert.equal(requests.length, 1);
       const { target, body } = requests.pop();
       assert.equal(target, mode);

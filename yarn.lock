@@ -2084,10 +2084,10 @@ jsonfile@^4.0.0:
   optionalDependencies:
     graceful-fs "^4.1.6"
 
-jsxp@^1.5.0:
-  version "1.5.0"
-  resolved "https://registry.npmmirror.com/jsxp/-/jsxp-1.5.0.tgz#1944f73699a43bf7d67049add2e862d6bc2db2da"
-  integrity sha512-zjOlUA2ZMOoZnjTLXA/0HiOydPgI4oI5ru7KCiOHw/oGFC2l5InaJveKXe+mwsTAQTtUxnR0PybSTbECK+nr8A==
+jsxp@^1.5.1:
+  version "1.5.1"
+  resolved "https://registry.npmjs.org/jsxp/-/jsxp-1.5.1.tgz#0716702259169224e63fe40911c2c26552728015"
+  integrity sha512-0FLzHrTvRJWBI/90icU75VtWSwElmezmJBnf8vqyqig4yeNNQhos2lPyzX9tBd7Ei7c1v4KSEY6oIelfnsGhgw==
   dependencies:
     "@types/react" "^19.2.14"
     "@types/react-dom" "^19.2.3"

@@ -5,13 +5,13 @@ import { readFile, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const jpeg = (buf, width, height) => {
+const webp = (buf, width, height) => {
   assert.ok(Buffer.isBuffer(buf) && buf.length > 1024);
-  assert.equal(buf.readUInt16BE(0), 0xffd8);
-  const frame = buf.indexOf(Buffer.from([255, 192]));
-  assert.ok(frame > 0);
-  assert.equal(buf.readUInt16BE(frame + 7), width);
-  const h = buf.readUInt16BE(frame + 5);
+  assert.equal(buf.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(buf.readUInt32LE(4) + 8, buf.length);
+  assert.equal(buf.toString('ascii', 8, 16), 'WEBPVP8 ');
+  assert.equal(buf.readUInt16LE(26) & 0x3fff, width);
+  const h = buf.readUInt16LE(28) & 0x3fff;
   if (height) assert.equal(h, height);
   else assert.ok(h > 200);
   return h;
@@ -39,23 +39,24 @@ test('真实引擎渲染卡片、帮助和背景列表', async t => {
       assert.deepEqual(await bg.listBgSlots(), [8]);
       const items = await bg.collectBgItems([8]);
       assert.match(items[0].src, /\.thumbs/);
+      assert.match(items[0].src, /\.webp$/);
       const bgImage = await bg.pickBackground();
       const options = { text: '测试名言', senderName: '测试', bgImage };
       await writeSettings({ width: 1280, height: 640 });
-      jpeg(await renderQuoteCard(options), 1280, 640);
+      webp(await renderQuoteCard(options), 1280, 640);
 
       await writeSettings({ width: 960, height: 480 });
-      jpeg(await renderQuoteCard(options), 960, 480);
-      jpeg((await renderHelp()).image, 1280);
-      jpeg(await bg.renderBackgroundList(items, 1, true, false), 1280);
-      jpeg(await bg.renderBackgroundList(items, 1, true, true, 1, 1, true), 1280);
-      jpeg(await bg.renderBackgroundList([], 0, false, true), 1280);
-      jpeg((await renderHelp(true)).image, 1280);
+      webp(await renderQuoteCard(options), 960, 480);
+      webp((await renderHelp()).image, 1280);
+      webp(await bg.renderBackgroundList(items, 1, true, false), 1280);
+      webp(await bg.renderBackgroundList(items, 1, true, true, 1, 1, true), 1280);
+      webp(await bg.renderBackgroundList([], 0, false, true), 1280);
+      webp((await renderHelp(true)).image, 1280);
       for (const status of ['saved', 'deleted', 'failed']) {
-        jpeg(await renderResult({ status, title: '背景测试', detail: '测试回执' }), 960);
+        webp(await renderResult({ status, title: '背景测试', detail: '测试回执' }), 960);
       }
       await writeSettings({ width: 640, height: 960 });
-      assert.ok(jpeg(await renderQuoteCard({ text: '长文排版测试。'.repeat(36), senderName: '测试' }), 640) > 960);
+      assert.ok(webp(await renderQuoteCard({ text: '长文排版测试。'.repeat(36), senderName: '测试' }), 640) > 960);
       await t.test('正文和署名中的 url()、路径、百分号按字面显示', async t => {
         const { Picture } = await import('jsxp');
         const draw = Picture.prototype.screenshot;
@@ -66,7 +67,7 @@ test('真实引擎渲染卡片、帮助和背景列表', async t => {
         });
         const text = 'url(50%) url(/tmp) url(abc%xx)';
         const senderName = 'url(100%)';
-        jpeg(await renderQuoteCard({ text, senderName, bgImage }), 640);
+        webp(await renderQuoteCard({ text, senderName, bgImage }), 640);
         const visible = html.replaceAll('<!-- -->', '');
         assert.ok(visible.includes(text) && visible.includes(senderName));
         assert.doesNotMatch(html, /data:image\/[^;]+;base64,/);
@@ -122,7 +123,7 @@ test('真实引擎渲染卡片、帮助和背景列表', async t => {
       await t.test('小图长文、多行、宽屏、临界比例和长署名', async () => {
         const render = async (width, height, text, senderName = '测试') => {
           await writeSettings({ width, height });
-          return jpeg(await renderQuoteCard({ text, senderName }), width);
+          return webp(await renderQuoteCard({ text, senderName }), width);
         };
         for (const text of ['春'.repeat(500), 'W'.repeat(500), '🌙春风'.repeat(120)])
           assert.ok((await render(480, 240, text)) > 500);
@@ -138,7 +139,7 @@ test('真实引擎渲染卡片、帮助和背景列表', async t => {
         await writeSettings({ width: 1280, height: 640 });
         const tail = async (last, author, offset) => {
           const buf = await renderQuoteCard({ text: '春风\n'.repeat(49) + last, senderName: author });
-          const height = jpeg(buf, 1280);
+          const height = webp(buf, 1280);
           return sharp(buf)
             .extract({ left: 70, top: height - offset, width: 500, height: 75 })
             .raw()
@@ -181,9 +182,9 @@ test('真实引擎渲染卡片、帮助和背景列表', async t => {
         await assert.rejects(draw(900), /已卸载/);
         renderer.warmupRenderer();
         const next = draw(700);
-        (await results).forEach((result,i)=>{if(i<2)jpeg(result.value,512+i,320);else assert.match(result.reason.message,/已卸载/);});
+        (await results).forEach((result,i)=>{if(i<2)webp(result.value,512+i,320);else assert.match(result.reason.message,/已卸载/);});
         await done;
-        jpeg(await next, 700, 320);
+        webp(await next, 700, 320);
       });
       await bg.clearBgFile(8);
       assert.deepEqual(await bg.listBgSlots(), []);

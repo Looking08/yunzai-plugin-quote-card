@@ -2,7 +2,7 @@ import { RenderFiles } from './files';
 import { Picture } from 'jsxp';
 import type { ReactElement } from 'react';
 import { accessSync, constants } from 'node:fs';
-import { closeQueue, concurrency, enqueue, openQueue } from './queue';
+import { closeQueue, enqueue, openQueue } from './queue';
 import {requestSignal} from '../../app/requests';
 
 type Instance={client:Picture;users:number;quarantined:boolean};
@@ -16,7 +16,7 @@ const unavailable=()=>new Error('jsxp 暂不可用，请稍后重试');
 function retire(current:Instance){
   if(picture!==current)return;
   picture=undefined;
-  const job=Promise.resolve().then(()=>current.client.browser.close()).catch(()=>console.warn('[名言卡片] jsxp 关闭失败')).finally(()=>retiring.delete(job));
+  const job=Promise.resolve().then(()=>current.client.dispose()).catch(()=>console.warn('[名言卡片] jsxp 关闭失败')).finally(()=>retiring.delete(job));
   retiring.add(job);
 }
 
@@ -49,17 +49,17 @@ function checkHealth(){
 async function capture(component:ReactElement,quality:number,signal:AbortSignal){
   checkHealth();
   const probe=retryAfter>0;
-  const current=(picture??={client:new Picture({timeout:15000},'playwright'),users:0,quarantined:false});
+  const current=(picture??={client:new Picture({timeout:15000}),users:0,quarantined:false});
   current.users++;
   if(probe)probing=true;
   const started=performance.now();
   try{
     const image=await current.client.screenshot({component},{
+      signal,
       timeoutMs:30000,
       selector:'body',
-      screenshot:{type:'jpeg',quality,scrollIntoView:false},
-      goto:{waitUntil:'load',timeout:15000},
-      playwright:{waitForStableFrames:1,maxContextPoolSize:concurrency}
+      screenshot:{quality},
+      goto:{waitUntil:'load',timeout:15000}
     });
     if(!image?.length)throw new Error('jsxp 未返回图片');
     if(current===picture && !signal.aborted && (probe || !retryAfter)){
@@ -82,9 +82,6 @@ async function capture(component:ReactElement,quality:number,signal:AbortSignal)
         current.quarantined=true;
       }
       if(!current.users && current.quarantined)retire(current);
-    }else if(signal.aborted){
-      // 编译可能在卸载后才结束。只处理该请求原有的独立实例。
-      void current.client.browser.close().catch(()=>{});
     }
   }
 }

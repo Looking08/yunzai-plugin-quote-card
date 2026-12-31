@@ -7,7 +7,7 @@ import { galleryPage } from '../../features/background/actions';
  * 消费方示例（新框架 2.1.12x，带超时与结构化错误）：
  *   const r = await Expose.create().call('quote-card', 'my-plugin', 'render_card',
  *     { text: '人生如逆旅', author: '苏轼' }, { timeoutMs: 20000 })
- *   if (r.ok) r.data.image // data:image/jpeg;base64,...
+ *   if (r.ok) r.data.image // data:image/webp;base64,...
  *
  * 消费方示例（旧框架 2.1.11x）：
  *   const [p] = Expose.create().list('quote-card')
@@ -21,6 +21,7 @@ import { galleryPage } from '../../features/background/actions';
  */
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import fs from 'node:fs/promises';
+import { detectType } from '../../shared/images';
 import { fileToDataUrl } from '../../infrastructure/storage/images';
 import { action, ExposeApi, fail, type $Any } from './compat';
 import { assertAllowed, assertGalleryAccess, mayList, mayRenderCustom } from './authorization';
@@ -77,7 +78,7 @@ const cardOutput: $Any = obj(
   {
     status: { type: 'string', enum: ['success', 'error'], description: 'success = 成功；error = 业务失败（text 为原因）' },
     text: str('给用户看的一句话摘要；status=error 时是失败原因'),
-    image: str('图片结果，data URL（data:image/jpeg;base64,...）；无图或失败为空串'),
+    image: str('图片结果，data URL（data:image/webp;base64,...）；无图或失败为空串'),
     data: str('附加数据，JSON 字符串（字段随动作不同）；无附加数据或失败为空串')
   },
   ['status', 'text', 'image', 'data']
@@ -112,7 +113,7 @@ const readInt = (value: unknown, name: string, min: number, max: number): number
 
 /* ---------------------------------------------------------------- 渲染与文件小工具 */
 
-const jpegDataUrl = (buf: Buffer) => `data:image/jpeg;base64,${buf.toString('base64')}`;
+const imageDataUrl = (buf: Buffer) => `data:${detectType(buf).mime};base64,${buf.toString('base64')}`;
 
 const safeJson = (value: unknown) => {
   try {
@@ -241,7 +242,7 @@ const renderCard = action({
 
       return ok(
         `已生成名言卡片（${settings.width}×${settings.height}）`,
-        jpegDataUrl(buf),
+        imageDataUrl(buf),
         safeJson({
           width: settings.width,
           height: settings.height,
@@ -274,7 +275,7 @@ const renderHelpAction = action({
     try {
       const { image: buf, version, listPublic } = await renderHelp();
       if (!buf) throw new Error('帮助图渲染返回空图片');
-      return ok(`已生成帮助图（v${version}）`, jpegDataUrl(buf), safeJson({ version, listPublic }));
+      return ok(`已生成帮助图（v${version}）`, imageDataUrl(buf), safeJson({ version, listPublic }));
     } catch (e: any) {
       if (e?.code) throw e;
       return errOut(e);
@@ -311,7 +312,7 @@ const renderGallery = action({
       await assertGalleryAccess(context);
       return ok(
         `共 ${slots.length} 张背景`,
-        jpegDataUrl(buf),
+        imageDataUrl(buf),
         safeJson({ page, pages, total: slots.length, shown: items.length })
       );
     } catch (e: any) {

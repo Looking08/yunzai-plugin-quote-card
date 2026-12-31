@@ -57,7 +57,7 @@ npx alemonc add apps alemonjs-quote-card
 
 备份或迁移时，请保留机器人工作目录下的 `data/quote-card/`，其中包含设置和背景图。
 
-插件统一使用 jsxp 生图。运行环境需要安装 Chrome 或 Chromium，jsxp 会自动查找浏览器。也可通过 `JSXP_EXECUTABLE_PATH` 指定浏览器可执行文件的绝对路径。首次生图时启动，空闲五分钟后释放。最多同时处理两张图片。JSXP 优先使用 Playwright，失败时尝试 Puppeteer。单次截图限时 30 秒，连续两次失败后暂停 5 秒，聊天保留文字和可用操作按钮。
+插件统一使用 jsxp 生图。默认使用 Shotium 输出 WebP，可安装 Chrome 或 Chromium 作为备用浏览器，并通过 `JSXP_EXECUTABLE_PATH` 指定浏览器可执行文件的绝对路径。最多同时处理两张图片。Shotium 渲染失败时，jsxp 可依次尝试 Playwright 和 Puppeteer。单次截图限时 30 秒，连续两次失败后暂停 5 秒，聊天保留文字和可用操作按钮。
 
 批量添加背景时，预览按保存顺序最多展示前 12 张，累计不超过 40 MiB 和 6400 万像素。超过预览上限仍会继续保存，实际结果以气泡中的编号为准。
 
@@ -69,6 +69,6 @@ npx alemonc add apps alemonjs-quote-card
 | 提示没有文字内容 | 用聊天软件的回复功能选中一条含文字的消息，再发送 `/名言`。 |
 | QQ 官方机器人提示「只有主人可以添加」 | 检查 `qq-bot.master_id` 是否填了当前群的成员 openid。同一人在不同群的标识可能不同。 |
 | 中文显示为方框 | 在机器人运行环境安装中文字体。Debian / Ubuntu 用 `apt-get install -y fonts-noto-cjk`，Alpine 用 `apk add --no-cache font-noto-cjk`。 |
-| 生图失败或只收到文字 | 检查 jsxp 能否找到浏览器，以及机器人运行账户是否有执行权限。 |
+| 生图失败或只收到文字 | 检查 Shotium 可选依赖、备用浏览器和运行账户的执行权限。 |
 
 [源码构建与开发说明](https://github.com/Looking08/yunzai-plugin-quote-card/blob/master/docs/architecture.md) · [接口文档](https://github.com/Looking08/yunzai-plugin-quote-card/blob/master/docs/integration.md) · [许可证](LICENSE)

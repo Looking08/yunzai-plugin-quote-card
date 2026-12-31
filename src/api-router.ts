@@ -262,7 +262,7 @@ export const registerQuoteCardHttp = (router: any) => {
       ok(
         ctx,
         {
-          image: `data:image/jpeg;base64,${buf.toString('base64')}`,
+          image: `data:${detectType(buf).mime};base64,${buf.toString('base64')}`,
           width: settings.width,
           height: settings.height,
           size: buf.length

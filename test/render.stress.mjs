@@ -1,6 +1,6 @@
 import './memory.mjs';
 import { createHash } from 'node:crypto';
-import { Picture, Playwright } from 'jsxp';
+import { Picture, Playwright, Shotium } from 'jsxp';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -45,7 +45,7 @@ test('真实 JSXP 混合并发 100 张及 20 轮卸载重载', { timeout: 240000
           ? await renderQuoteCard({ text: '山川与风月 ' + i, senderName: '测试', bgImage })
           : await draw(512 + i);
         const info = await sharp(image).metadata();
-        assert.equal(info.format, 'jpeg');
+        assert.equal(info.format, 'webp');
         assert.equal(info.width, card ? 1920 : 512 + i);
         if (card) hashes.add(createHash('sha256').update(image).digest('hex'));
       })
@@ -98,7 +98,7 @@ test('真实 JSXP 创建页面失败切换备用引擎，后续恢复主引擎�
     await browser.close();
     await draw('playwright');
   } finally {
-    await picture.browser.close();
+    await picture.dispose();
   }
 });
 
@@ -136,7 +136,7 @@ test('双并发降级和主引擎的长文、头像、背景、帮助、相册�
   try{
     renderer.warmupRenderer();
     const baseline=await Promise.all(tasks.map(draw=>draw()));
-    const failed=t.mock.method(Playwright.prototype,'render',async()=>{throw Error('双请求主引擎故障')});
+    const failed=t.mock.method(Shotium.prototype,'render',async()=>{throw Error('双请求主引擎故障')});
     const fallback=await Promise.all(tasks.map(draw=>draw()));
     assert.equal(failed.mock.callCount(),tasks.length);
     for(let i=0;i<tasks.length;i++)await compare(baseline[i],fallback[i]);

@@ -104,7 +104,7 @@ async function version(file: string) {
 const building = new Map<string, Promise<string | null>>();
 async function ensureThumb(slot: number, file: string) {
   const id = await version(file);
-  const out = path.join(THUMB_DIR, `custom-${slot}.${id}.jpg`);
+  const out = path.join(THUMB_DIR, `custom-${slot}.${id}.webp`);
   const existing = building.get(out);
   if (existing) return existing;
   const task = (async () => {
