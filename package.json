@@ -18,6 +18,7 @@
     "./package": "./package.json"
   },
   "scripts": {
+    "release": "npx --yes --package=alemonjs@2.1.154 alemonc publish --no-tag",
     "view": "node --import tsx --input-type=module -e \"import { createServer } from 'jsxp'; await createServer()\"",
     "build": "lvy build && node scripts/assets.mjs",
     "typecheck": "tsc --noEmit",
