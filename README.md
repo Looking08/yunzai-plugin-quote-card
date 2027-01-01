@@ -63,9 +63,7 @@ npx alemonc add apps alemonjs-quote-card
 
 ## 常见问题
 
-**日志提示 sharp 加载失败怎么办？**
-
-插件会自动使用 WebAssembly 校验头像和背景图片。看到切换提示后仍可正常使用。若要恢复原生解码，请在机器人实际运行的平台安装依赖，保留可选依赖。不要从其他系统复制 `node_modules`。Linux x64 的 glibc 环境需要与 `sharp` 版本匹配的 `@img/sharp-linux-x64` 和 `@img/sharp-libvips-linux-x64`。
+头像和背景图片通过 WebAssembly 解码校验，无需安装系统图像库。
 
 | 遇到的问题 | 处理方法 |
 | --- | --- |
