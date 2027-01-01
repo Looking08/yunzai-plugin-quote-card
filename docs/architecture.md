@@ -36,7 +36,7 @@ npx alemonc add apps alemonjs-quote-card
 
 ## jsxp 生图
 
-名言、帮助、相册、回执、背景缩略图和上传预览全部经 src/services/renderer/index.ts 调用 jsxp 的 Picture.screenshotPrepared。组件编译、浏览器选择和截图由 jsxp 管理。备用浏览器可通过 JSXP_EXECUTABLE_PATH 指定。sharp 负责检查输入和读取尺寸。
+名言、帮助、相册、回执、背景缩略图和上传预览全部经 src/services/renderer/index.ts 调用 jsxp 的 Picture.screenshotPrepared。组件编译、浏览器选择和截图由 jsxp 管理。备用浏览器可通过 JSXP_EXECUTABLE_PATH 指定。image-size 读取尺寸，wasm-vips 在独立线程校验完整图片。
 
 插件按需创建独立的 Picture 实例。JSXP 1.5.1 默认使用 Shotium 输出 WebP，失败时可依次尝试 Playwright 和 Puppeteer。截图目标为 body。支持 CSS calc-size 的浏览器将画布高度向上取整到整数像素，保留末行。JSXP 管理引擎空闲释放，插件不重复提交同一张图。
 

@@ -5,7 +5,7 @@ let worker: Worker | undefined;
 let idle: NodeJS.Timeout | undefined;
 let queue = Promise.resolve(false);
 
-export function decodeFallback(bytes: Buffer, width: number, height: number) {
+export function decodeImage(bytes: Buffer, width: number, height: number) {
   queue = queue.then(() => new Promise<boolean>(resolve => {
     clearTimeout(idle);
     if (!worker) {

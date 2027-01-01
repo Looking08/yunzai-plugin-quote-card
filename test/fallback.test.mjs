@@ -29,7 +29,7 @@ test('缺少 libvips 时仍完整校验背景图片并保留像素预算', async
     assert.equal(await validImage(oversized, files), false);
     assert.equal(pixels.length, 4);
     assert.equal(await validImage(samples[0]), true);
-    assert.equal(attempts, 1);
+    assert.equal(attempts, 0);
   } finally {
     hook.deregister();
   }
