@@ -1,6 +1,6 @@
 {
   "name": "alemonjs-quote-card",
-  "version": "1.2.8",
+  "version": "1.2.9",
   "description": "群名言卡片",
   "author": "Looking08",
   "license": "MIT",
@@ -38,10 +38,12 @@
     "url": "https://github.com/Looking08/yunzai-plugin-quote-card.git"
   },
   "dependencies": {
+    "image-size": "2.0.4",
     "jsxp": "^1.5.1",
     "koa-router": "^14.0.0",
     "react": "^19.3.1",
-    "sharp": "^0.34.5"
+    "sharp": "^0.34.5",
+    "wasm-vips": "0.0.20"
   },
-  "gitHead": "6cc673cc9efaa6444247a7c5008a5364a063bc9b"
+  "gitHead": "ff3d9e983c00293bd70011071a9b1d6652328a3b"
 }
