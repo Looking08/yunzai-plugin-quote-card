@@ -50,7 +50,7 @@
   "packageManager": "yarn@1.22.22",
   "dependencies": {
     "image-size": "2.0.4",
-    "jsxp": "^1.5.1",
+    "jsxp": "^1.6.0",
     "koa-router": "^14.0.0",
     "react": "^19.3.1",
     "wasm-vips": "0.0.20"
