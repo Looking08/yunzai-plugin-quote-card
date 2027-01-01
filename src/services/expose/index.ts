@@ -1,4 +1,4 @@
-import sharp from 'sharp';
+import { imageSize } from 'image-size';
 import { galleryPage } from '../../features/background/actions';
 /**
  * Expose 提供者 —— 把名言卡片的「出图 / 背景管理 / 设置」能力共享给同一实例里的
@@ -236,7 +236,7 @@ const renderCard = action({
         bgImage
       });
       if (!buf) throw new Error('卡片渲染返回空图片');
-      const settings = await sharp(buf).metadata();
+      const settings = imageSize(buf);
       if (slot) await assertGalleryAccess(context);
       if (bgImage && !(await mayRenderCustom())) throw fail('FORBIDDEN', '已关闭自定义背景访问');
 

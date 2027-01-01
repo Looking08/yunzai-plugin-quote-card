@@ -1,7 +1,8 @@
 import React from 'react';
 import { RenderFiles } from '../../services/renderer/files';
 import { renderPrepared } from '../../services/renderer';
-import { decoder, validImage } from '../../shared/validation';
+import { imageSize } from 'image-size';
+import { validImage } from '../../shared/validation';
 
 function sheet(content: React.ReactNode, style: React.CSSProperties) {
   return React.createElement(
@@ -42,7 +43,7 @@ export class UploadPreview {
   async add(buf: Buffer) {
     if (this.full || this.count >= 12) return;
     try {
-      const { width, height } = await decoder(buf).metadata();
+      const { width, height } = imageSize(buf);
       this.bytes += buf.length;
       this.pixels += width * height;
       if (this.bytes > 40 * 1024 * 1024 || this.pixels > 64_000_000) {

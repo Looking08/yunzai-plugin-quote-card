@@ -1,5 +1,5 @@
 import { requestSignal, scoped } from './app/requests';
-import sharp from 'sharp';
+import { imageSize } from 'image-size';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import KoaRouter from 'koa-router';
@@ -285,7 +285,7 @@ export const registerQuoteCardHttp = (router: any) => {
           return;
         }
 
-        const settings = await sharp(buf).metadata();
+        const settings = imageSize(buf);
         ok(
           ctx,
           {
