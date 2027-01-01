@@ -8,15 +8,15 @@
 /* Console workbench palette */
 :root {
   color-scheme: light;
-  --wc-page: #f8f8f6;
+  --wc-page: #f6f8fb;
   --wc-card: #ffffff;
-  --wc-rail: #e9e7e2;
-  --wc-field: #f6f5f2;
-  --wc-hover: #d8d5ce;
-  --wc-ink: #27231e;
-  --wc-dim: #665e51;
-  --wc-accent: #8e4b13;
-  --wc-active: #f8ecde;
+  --wc-rail: #e5e9ef;
+  --wc-field: #f5f7fa;
+  --wc-hover: #e7edf5;
+  --wc-ink: #202a39;
+  --wc-dim: #5d697b;
+  --wc-accent: #a65443;
+  --wc-active: color-mix(in srgb,#a65443 11%,white);
   --wc-on: #fff;
   --wc-good: #2c7a4b;
   --wc-ok: #edf7f0;
@@ -26,16 +26,16 @@
 }
 :root.dark, :root[data-theme='dark'] {
   color-scheme: dark;
-  --wc-page: #191917;
-  --wc-card: #232321;
-  --wc-rail: #363632;
-  --wc-field: #373128;
-  --wc-hover: #4a4033;
-  --wc-ink: #f3ede1;
-  --wc-dim: #b4a795;
-  --wc-accent: #edb77e;
-  --wc-active: #463325;
-  --wc-on: #2d2015;
+  --wc-page: #131923;
+  --wc-card: #1c2531;
+  --wc-rail: #374455;
+  --wc-field: #273343;
+  --wc-hover: #334760;
+  --wc-ink: #e8eff7;
+  --wc-dim: #afbdce;
+  --wc-accent: #f9b69f;
+  --wc-active: #522f2a;
+  --wc-on: #112030;
   --wc-good: #7cc99b;
   --wc-ok: #16271c;
   --wc-bad: #e89487;
@@ -45,16 +45,16 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]):not(.light) {
   color-scheme: dark;
-  --wc-page: #191917;
-  --wc-card: #232321;
-  --wc-rail: #363632;
-  --wc-field: #373128;
-  --wc-hover: #4a4033;
-  --wc-ink: #f3ede1;
-  --wc-dim: #b4a795;
-  --wc-accent: #edb77e;
-  --wc-active: #463325;
-  --wc-on: #2d2015;
+  --wc-page: #131923;
+  --wc-card: #1c2531;
+  --wc-rail: #374455;
+  --wc-field: #273343;
+  --wc-hover: #334760;
+  --wc-ink: #e8eff7;
+  --wc-dim: #afbdce;
+  --wc-accent: #f9b69f;
+  --wc-active: #522f2a;
+  --wc-on: #112030;
   --wc-good: #7cc99b;
   --wc-ok: #16271c;
   --wc-bad: #e89487;
@@ -126,7 +126,9 @@
   .shot .thumb { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; background: var(--wc-field); display: block; }
   .shot .meta { padding: 8px 10px; font-size: 12px; color: var(--wc-dim); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .shot .meta b { color: var(--wc-ink); font-size: 13px; }
-  .shot .meta button { padding: 3px 8px; font-size: 12px; }
+  .shot .meta {flex-wrap:wrap}
+  .shot .meta span {flex-basis:100%}
+  .shot .meta button {white-space:nowrap; padding: 3px 8px; font-size: 12px; }
   .empty { color: var(--wc-dim); font-size: 13px; padding: 10px 0; }
   .preview-box { margin-top: 14px; }
   .preview-box img { max-width: 100%; border-radius: 10px; border: 1px solid var(--wc-rail); background: var(--wc-card); }
@@ -181,15 +183,48 @@ input { accent-color: var(--wc-accent); }
     .card { padding: 14px; }
     .row > div { min-width: 0; }
   }
+
+body {margin:0;padding:0}
+.desk-brand {padding:14px 24px;background:linear-gradient(110deg,#a65443,color-mix(in srgb,#a65443 76%,white));color:white;font:600 15px system-ui}
+.wrap {max-width:1190px;box-sizing:border-box;padding:28px 32px 60px 278px;margin:auto;position:relative}
+.wrap h1 {font-size:21px}
+.desk-nav {position:sticky;top:22px;float:left;margin-left:-252px;width:214px;display:grid;gap:5px}
+.desk-nav a {display:flex;gap:11px;align-items:center;color:var(--wc-ink);font-size:14px;text-decoration:none;padding:13px;border-radius:9px}
+.desk-nav a:before {content:'';width:7px;height:7px;border:1.5px solid currentColor;border-radius:3px}
+.desk-nav a:hover,.desk-nav a[aria-current] {color:var(--wc-accent);background:var(--wc-active);font-weight:600}
+.wrap .card {padding:22px;border-radius:14px;box-shadow:none;margin-bottom:18px}
+.wrap .card h2 {font-size:16px;margin-bottom:12px}
+.wrap .card:target {border-color:var(--wc-accent)}
+[id^=section-] {scroll-margin-top:24px}
+.wrap .row {min-width:0}
+.wrap input:not([type=checkbox]),.wrap select,.wrap textarea {max-width:100%;min-width:0;box-sizing:border-box}
+.wrap .preview-box {display:grid;place-items:center;min-height:155px;padding:15px;margin:0 0 23px;background:var(--wc-field);border-radius:12px;color:var(--wc-dim);font-size:14px}
+.wrap .preview-box img {max-width:100%;max-height:390px;object-fit:contain}
+@media(max-width:800px){
+.wrap {padding:16px 12px 44px}.desk-nav {margin:0 0 14px;display:flex;float:none;width:100%;overflow:auto;top:0;z-index:4;background:var(--wc-page);padding:5px 0}
+.desk-nav a {flex:none;padding:10px}.wrap .card {padding:14px}[id^=section-]{scroll-margin-top:62px}
+}
+.wrap .preview-box:has(.paper){background:radial-gradient(ellipse at 95% 120%,#ccbbaa 0 30%,transparent 30.3%),radial-gradient(ellipse at 82% 130%,#e8cdba 0 41%,transparent 41.3%),linear-gradient(105deg,#fff7eb,#eed7bf);color:#713626;justify-items:start}
+.paper{font:600 24px serif;padding:0 5%;display:grid;gap:6px}
+.paper strong{font:52px/30px Georgia;color:#b16a51}
+.paper span{font:14px/1.5 system-ui}
+#previewState{font-size:13px;color:var(--wc-dim);margin:6px 0}
+#section-1{border:0;padding:0;margin:20px 0;min-width:0}
+#section-1 legend{font-weight:600}
+#section-1 label{display:grid;grid-template-columns:22px auto;align-items:center;gap:4px 8px;padding:12px;border-radius:10px;cursor:pointer;background:var(--wc-field);color:var(--wc-ink)}
+#section-1 input{grid-row:span 2;width:16px;height:16px;accent-color:var(--wc-accent)}
+#section-1 small{color:var(--wc-dim);font-size:13px}
+#section-1 label:has(:checked){background:var(--wc-active);box-shadow:inset 0 0 0 1px var(--wc-accent)}
 </style>
 </head>
 <body>
+<div class="desk-brand">名言卡片　 /　卡片设计室</div>
 <div class="wrap">
-  <h1>名言卡片管理台</h1>
+  <nav class="desk-nav" aria-label="设置分类"><a href="#section-0">输出设置</a><a href="#section-1">访问范围</a><a href="#section-2">背景相册</a><a href="#section-3">添加与替换</a></nav><h1>名言卡片管理台</h1>
   <div class="sub">自定义背景图 + 输出分辨率 · 数据保存在容器 /app/data/quote-card</div>
 
-  <div class="card">
-    <h2>输出分辨率 <span class="tag">影响所有新生成的卡片</span></h2>
+  <div class="card" id="section-0">
+    <div class="preview-box" id="previewBox" aria-live="polite"><div class="paper"><strong>“</strong>名言卡片<span>保存后生成预览，查看实际排版</span></div></div><p id="previewState" role="status"></p><h2>输出分辨率 <span class="tag">影响所有新生成的卡片</span></h2>
     <div class="presets" id="presets">
       <button data-w="1280" data-h="640">1280 × 640</button>
       <button data-w="1920" data-h="960">1920 × 960</button>
@@ -216,26 +251,26 @@ input { accent-color: var(--wc-accent); }
       <div><label>水平位置 (%)</label><input type="number" id="backgroundX" min="0" max="100"></div>
       <div><label>垂直位置 (%)</label><input type="number" id="backgroundY" min="0" max="100"></div>
     </div>
-    <label for="visibility">背景访问范围</label>
-    <select id="visibility">
-      <option value="public">公开相册</option>
-      <option value="owner">仅主人调用（群内回复对全群可见）</option>
-      <option value="private">仅主人私聊（其他会话使用默认插画）</option>
-    </select>
+    <fieldset id="section-1"><legend>背景访问范围</legend>
+      <label><input type="radio" name="scope" value="public">公开相册<small>所有会话均可使用</small></label>
+      <label><input type="radio" name="scope" value="owner">仅主人调用<small>群内回复对全群可见</small></label>
+      <label><input type="radio" name="scope" value="private">仅主人私聊<small>其他会话使用默认插画</small></label>
+    </fieldset>
     <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+      <button id="discardSettings" disabled>取消修改</button>
       <button class="primary" id="saveSettings" disabled>保存设置</button>
       <button id="preview">生成预览</button>
     </div>
-    <div class="preview-box" id="previewBox"></div>
+
   </div>
 
-  <div class="card">
+  <div class="card" id="section-2">
     <h2>已设置的背景 <span class="tag" id="bgCount">0 张</span></h2>
     <div class="grid" id="bgGrid"></div>
     <div class="empty" id="bgEmpty">还没有自定义背景，生成卡片时会用内置插画。</div>
   </div>
 
-  <div class="card">
+  <div class="card" id="section-3">
     <h2>添加 / 替换背景 <span class="tag">槽位 1–100</span></h2>
     <div class="row">
       <div style="flex:0 0 120px">
@@ -289,14 +324,36 @@ input { accent-color: var(--wc-accent); }
     return (bytes / 1024).toFixed(0) + ' KB';
   }
 
+  var state = document.getElementById('previewState');
+  var revision = 0;
+  var saved;
+  var slots = null;
+  var discard = document.getElementById('discardSettings');
+  function applySettings(data) {
+    saved = data;
+    ['width','height','quality','backgroundFit','backgroundX','backgroundY'].forEach(function (key) {
+      document.getElementById(key).value = data[key];
+    });
+    var scope = data.privateOnly ? 'private' : data.listPublic ? 'public' : 'owner';
+    document.querySelector('input[name=scope][value=' + scope + ']').checked = true;
+    markPreset(data.width, data.height);
+    discard.disabled = true;
+  }
+  discard.onclick = function () {
+    revision++;
+    applySettings(saved);
+    state.textContent = '已恢复上次保存的设置。';
+  };
+  function changed() {
+    revision++;
+    discard.disabled = !saved;
+    state.textContent = '有未保存的修改。生成预览使用已保存的设置。';
+    markPreset(document.getElementById('width').value, document.getElementById('height').value);
+  }
+  document.getElementById('section-0').addEventListener('input', changed);
   function loadSettings() {
     return api('settings').then(function (data) {
-      document.getElementById('width').value = data.width;
-      document.getElementById('height').value = data.height;
-      document.getElementById('quality').value = data.quality;
-      for (const key of ['backgroundFit','backgroundX','backgroundY']) document.getElementById(key).value = data[key];
-      document.getElementById('visibility').value = data.privateOnly ? 'private' : data.listPublic ? 'public' : 'owner';
-      markPreset(data.width, data.height);
+      applySettings(data);
       document.getElementById('saveSettings').disabled = false;
     });
   }
@@ -311,6 +368,7 @@ input { accent-color: var(--wc-accent); }
 
   function loadBackgrounds() {
     return api('backgrounds').then(function (data) {
+      slots = new Set(data.slots.map(function (item) { return Number(item.slot); }));
       var grid = document.getElementById('bgGrid');
       var empty = document.getElementById('bgEmpty');
       document.getElementById('bgCount').textContent = data.slots.length + ' 张';
@@ -322,6 +380,13 @@ input { accent-color: var(--wc-accent); }
         cell.className = 'shot';
         var img = document.createElement('img');
         img.className = 'thumb';
+        img.alt = '背景槽位 ' + item.slot;
+        var replace = document.createElement('button');
+        replace.textContent = '替换';
+        replace.onclick = function () {
+          document.getElementById('slot').value = item.slot;
+          document.getElementById('url').focus();
+        };
         img.loading = 'lazy';
         img.src = 'backgrounds/' + item.slot + '?v=' + item.updatedAt;
         cell.appendChild(img);
@@ -335,6 +400,7 @@ input { accent-color: var(--wc-accent); }
         del.textContent = '删除';
         del.onclick = function () { removeBackground(item.slot); };
         meta.appendChild(label);
+        meta.appendChild(replace);
         meta.appendChild(del);
         cell.appendChild(meta);
         grid.appendChild(cell);
@@ -350,6 +416,13 @@ input { accent-color: var(--wc-accent); }
   }
 
   function saveSettings() {
+    if (!saved) return;
+    var invalid = Array.from(document.querySelectorAll('#section-0 input[type=number]')).find(function (field) {
+      field.required = true;
+      return !field.checkValidity();
+    });
+    if (invalid) return invalid.reportValidity();
+    var submitted = revision;
     var payload = {
       width: Number(document.getElementById('width').value),
       height: Number(document.getElementById('height').value),
@@ -357,8 +430,8 @@ input { accent-color: var(--wc-accent); }
       backgroundX: Number(document.getElementById('backgroundX').value),
       backgroundY: Number(document.getElementById('backgroundY').value),
       quality: Number(document.getElementById('quality').value),
-      privateOnly: document.getElementById('visibility').value === 'private',
-      listPublic: document.getElementById('visibility').value === 'public'
+      privateOnly: document.querySelector('input[name=scope]:checked').value === 'private',
+      listPublic: document.querySelector('input[name=scope]:checked').value === 'public'
     };
     var btn = document.getElementById('saveSettings');
     btn.disabled = true;
@@ -368,12 +441,13 @@ input { accent-color: var(--wc-accent); }
       body: JSON.stringify(payload)
     })
       .then(function (data) {
-        document.getElementById('width').value = data.width;
-        document.getElementById('height').value = data.height;
-        document.getElementById('quality').value = data.quality;
-      for (const key of ['backgroundFit','backgroundX','backgroundY']) document.getElementById(key).value = data[key];
-        document.getElementById('visibility').value = data.privateOnly ? 'private' : data.listPublic ? 'public' : 'owner';
-        markPreset(data.width, data.height);
+        saved = data;
+        if (submitted !== revision) {
+          state.textContent = '已保存上一版，当前修改仍未保存。';
+          return;
+        }
+        applySettings(data);
+        state.textContent = '已保存，请重新生成预览。';
         toast('已保存：' + data.width + ' × ' + data.height);
       })
       .catch(function (err) { toast(err.message, true); })
@@ -390,7 +464,10 @@ input { accent-color: var(--wc-accent); }
         box.innerHTML = '';
         var img = document.createElement('img');
         img.src = data.image;
+        img.alt = '名言卡片预览';
         box.appendChild(img);
+        if (state.textContent.startsWith('已保存')) state.textContent = '';
+        box.scrollIntoView({block:'nearest'});
         toast('预览已生成（' + data.width + ' × ' + data.height + '，' + fmtSize(data.size) + '）');
       })
       .catch(function (err) { toast(err.message, true); })
@@ -406,9 +483,9 @@ input { accent-color: var(--wc-accent); }
     });
   }
 
-  function upload(dataUrl) {
-    var slot = Number(document.getElementById('slot').value);
-    if (!slot || slot < 1 || slot > 100) { toast('槽位需在 1–100 之间', true); return; }
+  function upload(dataUrl, slot) {
+    if (!Number.isInteger(slot) || slot < 1 || slot > 100) { toast('槽位需为 1–100 的整数', true); return; }
+    if ((!slots || slots.has(slot)) && !confirm('槽位 ' + slot + ' 可能已有背景，确认覆盖？')) return;
     var btn = document.getElementById('pickFile');
     btn.disabled = true;
     api('backgrounds', {
@@ -430,7 +507,9 @@ input { accent-color: var(--wc-accent); }
     var url = document.getElementById('url').value.trim();
     var slot = Number(document.getElementById('slot').value);
     if (!url) { toast('请填写图片地址', true); return; }
-    if (!slot || slot < 1 || slot > 100) { toast('槽位需在 1–100 之间', true); return; }
+    if (!Number.isInteger(slot) || slot < 1 || slot > 100) { toast('槽位需为 1–100 的整数', true); return; }
+    if ((!slots || slots.has(slot)) && !confirm('槽位 ' + slot + ' 可能已有背景，确认覆盖？')) return;
+    document.getElementById('addByUrl').disabled = true;
     api('backgrounds/url', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -441,7 +520,8 @@ input { accent-color: var(--wc-accent); }
         document.getElementById('url').value = '';
         return loadBackgrounds();
       })
-      .catch(function (err) { toast(err.message, true); });
+      .catch(function (err) { toast(err.message, true); })
+      .finally(function () { document.getElementById('addByUrl').disabled = false; });
   }
 
   document.getElementById('presets').addEventListener('click', function (e) {
@@ -449,7 +529,7 @@ input { accent-color: var(--wc-accent); }
     if (!b) return;
     document.getElementById('width').value = b.dataset.w;
     document.getElementById('height').value = b.dataset.h;
-    markPreset(b.dataset.w, b.dataset.h);
+    changed();
   });
 
   document.getElementById('saveSettings').addEventListener('click', saveSettings);
@@ -463,12 +543,43 @@ input { accent-color: var(--wc-accent); }
     var file = e.target.files && e.target.files[0];
     if (!file) return;
     document.getElementById('fileName').textContent = file.name + ' · ' + fmtSize(file.size);
-    readAsDataURL(file).then(upload).catch(function (err) { toast(err.message, true); });
+    var slot = Number(document.getElementById('slot').value);
+    e.target.value = '';
+    readAsDataURL(file).then(function (data) { upload(data, slot); }).catch(function (err) { toast(err.message, true); });
   });
 
   loadSettings().catch(function (err) { toast(err.message, true); });
   loadBackgrounds().catch(function (err) { toast(err.message, true); });
 })();
 </script>
-</body>
+<script>
+{
+  const links = Array.from(document.querySelectorAll('.desk-nav a'))
+  const sections = links.map(link => document.getElementById(link.hash.slice(1)))
+  function syncNavigation() {
+    const top = window.innerWidth <= 800 ? 70 : 36
+    let index = 0
+    sections.forEach((section, i) => {
+      if (section.getBoundingClientRect().top <= top) index = i
+    })
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+      const selected = links.findIndex(link => link.hash === location.hash)
+      index = selected >= 0 && sections[selected].getBoundingClientRect().top >= 0 ? selected : links.length - 1
+    }
+    links.forEach((link, i) => {
+      if (i !== index) link.removeAttribute('aria-current')
+      else if (!link.hasAttribute('aria-current')) {
+        link.setAttribute('aria-current', 'location')
+        const nav = link.parentElement
+        if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = link.offsetLeft - 12
+      }
+    })
+  }
+  window.addEventListener('scroll', syncNavigation, { passive: true })
+  window.addEventListener('hashchange', syncNavigation)
+  window.addEventListener('resize', syncNavigation)
+  window.addEventListener('load', syncNavigation)
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncNavigation).observe(document.body)
+}
+</script></body>
 </html>
